@@ -3,39 +3,77 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Jesús Castilla — Desarrollador de software. Apps Android e iOS, web/PWA, backend, Linux muy avanzado, infraestructura y hardware. Fundador de DiploTech.">
+  <meta name="description" content="DiploTech en Salobreña (Granada): reparación y limpieza de ordenadores, eliminación de virus, formateo, ampliación de RAM/SSD y desarrollo de webs, apps y nube privada. Cita previa L-S 08:00-20:00.">
   <link rel="canonical" href="https://diplotech.es/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="DiploTech">
-  <meta property="og:title" content="Jesús Castilla · Desarrollador de Software">
-  <meta property="og:description" content="Software al servicio de las personas: apps Android e iOS, web/PWA, backend e infraestructura. Fundador de DiploTech.">
+  <meta property="og:title" content="DiploTech · Soporte Informático, Reparación PC y Desarrollo en Salobreña">
+  <meta property="og:description" content="Limpieza de virus, formateo, cambio de RAM/SSD y soluciones digitales a medida en Salobreña y Costa Tropical. Reserva tu cita previa online.">
   <meta property="og:url" content="https://diplotech.es/">
-  <meta property="og:image" content="https://diplotech.es/assets/logo.png">
+  <meta property="og:image" content="https://diplotech.es/assets/logos/diplotech-512.png">
   <meta property="og:locale" content="es_ES">
   <meta property="og:locale:alternate" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Jesús Castilla · Desarrollador de Software">
-  <meta name="twitter:description" content="Software al servicio de las personas: apps Android e iOS, web/PWA, backend e infraestructura. Fundador de DiploTech.">
-  <meta name="twitter:image" content="https://diplotech.es/assets/logo.png">
+  <meta name="twitter:title" content="DiploTech · Soporte Informático y Desarrollo en Salobreña">
+  <meta name="twitter:description" content="Limpieza de virus, formateo, ampliación de componentes y desarrollo web/apps. Cita previa de lunes a sábado.">
+  <meta name="twitter:image" content="https://diplotech.es/assets/logos/diplotech-512.png">
   <link rel="alternate" hreflang="es" href="https://diplotech.es/">
   <link rel="alternate" hreflang="en" href="https://diplotech.es/index-en.html">
   <link rel="alternate" hreflang="x-default" href="https://diplotech.es/">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "Person",
-    "name": "Jesús Castilla Lacal",
-    "jobTitle": "Desarrollador de Software",
-    "knowsAbout": ["Desarrollo de software", "Android", "Kotlin", "iOS", "Swift", "React", "PHP", "Python", "Linux (Nivel muy avanzado)", "Compilación de Kernel Linux", "Distribuciones de sistemas operativos", "AluminiumOS", "Docker", "ZimaOS", "Infraestructura", "Montaje de equipos"],
-    "url": "https://diplotech.es/",
-    "email": "mailto:hola@diplotech.es",
-    "telephone": "+34644707327",
-    "address": {"@type": "PostalAddress", "addressLocality": "Salobreña", "addressRegion": "Granada", "addressCountry": "ES"},
-    "sameAs": ["https://www.linkedin.com/in/jesuscastillalacal", "https://github.com/jesuscastilla"],
-    "worksFor": {"@type": "Organization", "name": "DiploTech", "url": "https://diplotech.es/"}
+    "@graph": [
+      {
+        "@type": ["ComputerRepair", "ProfessionalService"],
+        "@id": "https://diplotech.es/#business",
+        "name": "DiploTech",
+        "url": "https://diplotech.es/",
+        "logo": "https://diplotech.es/assets/logos/diplotech-512.png",
+        "image": "https://diplotech.es/assets/logos/diplotech-512.png",
+        "description": "Servicio técnico informático con cita previa en Salobreña (limpieza de virus, formateo, ampliación de RAM, tarjetas de red y discos SSD) y desarrollo de software, páginas web y nubes privadas para empresas.",
+        "telephone": "+34687407347",
+        "email": "hola@diplotech.es",
+        "priceRange": "€€",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Salobreña",
+          "postalCode": "18680",
+          "addressRegion": "Granada",
+          "addressCountry": "ES"
+        },
+        "areaServed": [
+          {"@type": "City", "name": "Salobreña"},
+          {"@type": "City", "name": "Motril"},
+          {"@type": "City", "name": "Almuñécar"},
+          {"@type": "AdministrativeArea", "name": "Costa Tropical"}
+        ],
+        "openingHoursSpecification": [
+          {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+            "opens": "08:00",
+            "closes": "20:00"
+          }
+        ],
+        "founder": {"@id": "https://diplotech.es/#founder"},
+        "sameAs": [
+          "https://www.linkedin.com/in/jesuscastillalacal",
+          "https://github.com/jesuscastilla"
+        ]
+      },
+      {
+        "@type": "Person",
+        "@id": "https://diplotech.es/#founder",
+        "name": "Jesús Castilla Lacal",
+        "jobTitle": "Técnico Informático y Desarrollador de Software",
+        "url": "https://diplotech.es/portfolio.html",
+        "worksFor": {"@id": "https://diplotech.es/#business"}
+      }
+    ]
   }
   </script>
-  <title>Jesús Castilla · Desarrollador de Software</title>
+  <title>DiploTech · Reparación de Ordenadores y Desarrollo Web en Salobreña</title>
   <link rel="icon" href="assets/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -47,14 +85,15 @@
   <header class="cabecera">
     <div class="contenedor cabecera__interior">
       <a class="marca" href="index.html">
-        <img src="assets/logo.png" alt="DiploTech" class="marca__logo">
-        <span class="marca__texto">Jesús Castilla</span>
+        <img src="assets/logos/diplotech-64.png" srcset="assets/logos/diplotech-64.png 1x, assets/logos/diplotech-128.png 2x" width="36" height="36" alt="DiploTech" class="marca__logo logo-dt logo-dt--sm">
+        <span class="marca__texto">DiploTech</span>
       </a>
       <nav class="menu" id="menu">
-        <a href="#sobre-mi">Sobre mí</a>
-        <a href="#proyectos">Proyectos</a>
+        <a href="#servicios">Servicios</a>
+        <a href="portfolio.html">Portfolio</a>
         <a href="curriculum.html">CV</a>
         <a href="contacto.html">Contacto</a>
+        <a href="#cita" class="menu__cta">Pedir cita</a>
         <span class="menu__sep" aria-hidden="true"></span>
         <a href="index.html" class="idioma activo">ES</a>
         <a href="index-en.html" class="idioma">EN</a>
@@ -71,178 +110,493 @@
         <div class="hero__texto">
           <div class="hero__badge">
             <span class="badge-punto" aria-hidden="true"></span>
-            <span>Disponible para empleo y proyectos</span>
+            <span>Cita previa en Salobreña · Lunes a Sábado 08:00–20:00</span>
           </div>
-          <span class="ceja">Desarrollador de software · Salobreña (España)</span>
-          <h1 class="hero__titulo">Jesús<br>Castilla</h1>
-          <p class="hero__bajada">Creo tecnología al servicio de las personas —no al revés—: software discreto y honesto que resuelve problemas reales con la elegancia de lo que no se nota.</p>
-          <p class="hero__fundador">Fundador de <strong>DiploTech</strong>, mi marca personal.</p>
+          <span class="ceja">DiploTech · Salobreña y Costa Tropical</span>
+          <h1 class="hero__titulo hero__titulo--comercial">Tu ordenador y tu negocio, en manos honestas.</h1>
+          <p class="hero__bajada">Limpieza de virus, formateo completo, cambio de componentes (RAM, SSD, tarjetas de red) y desarrollo de webs, apps y nube privada. Sin tecnicismos ni sorpresas en el precio.</p>
           <div class="hero__acciones">
-            <a class="boton boton--verde" href="#proyectos">Ver proyectos</a>
-            <a class="boton boton--fantasma" href="curriculum.html">Ver CV</a>
-            <a class="boton boton--fantasma" href="contacto.html">Contactar</a>
+            <a class="boton boton--verde" href="#cita">Reservar cita previa</a>
+            <a class="boton boton--fantasma" href="#servicios">Ver servicios y tarifas</a>
+          </div>
+          <div class="hero__canales">
+            <span>Contacto profesional directo:</span>
+            <a href="https://wa.me/34687407347" target="_blank" rel="noopener">WhatsApp (+34 687 407 347)</a>
+            <a href="sms:+34687407347">SMS / Messages</a>
+            <a href="mailto:hola@diplotech.es">hola@diplotech.es</a>
           </div>
         </div>
         <div class="hero__logo">
           <div class="hero__halo" aria-hidden="true"></div>
-          <img src="assets/logo.png" alt="Logotipo de DiploTech">
-        </div>
-      </div>
-    </section>
-    <section class="seccion" id="sobre-mi">
-      <div class="contenedor sobre-mi aparecer">
-        <div class="sobre-mi__cabecera">
-          <span class="ceja">01 · Sobre mí</span>
-          <h2>La tecnología, al servicio<br>de las personas.</h2>
-        </div>
-        <div class="sobre-mi__cuerpo">
-          <p>Creo que la tecnología debería comportarse como un buen mayordomo: discreta, atenta, casi invisible. Que esté cuando hace falta y se aparte cuando no. Por eso construyo software que se pliega a las personas, y no al revés.</p>
-          <p>Nunca he estudiado programación, ni nada parecido: soy autodidacta por completo. Me he dedicado siempre al voluntariado y a trabajos al servicio de las personas; la informática, en cambio, es mi auténtica pasión. Y últimamente he descubierto que no hay mayor placer que trabajar de lo que es tu vocación.</p>
-          <p>Durante los últimos años he dado forma, de principio a fin, a los productos digitales de la <strong>Barrioteca Acalencá</strong> y de la asociación <strong>Lebeche</strong>: apps Android e iOS, una web, un backend, Linux y la infraestructura que los sostiene. Cada línea de código, un gesto de cuidado.</p>
-          <p>Cuento con un <strong>nivel muy avanzado en Linux</strong> y sistemas operativos: compilo y parcheo kernels a medida, diseño y adapto sistemas operativos para arquitecturas x86_64, emulo instrucciones de CPU (ISA) a bajo nivel, automatizo flujos con Bash y orquesto infraestructuras críticas y servicios autogestionados mediante Docker y servidores dedicados. También monto, diagnostico y actualizo hardware para exprimir cada equipo al máximo.</p>
-          <p>Bajo la marca <strong>DiploTech</strong> agrupo este oficio: tecnología honesta, al servicio de quien la usa.</p>
+          <img src="assets/logos/diplotech-512.png" srcset="assets/logos/diplotech-512.png 1x, assets/logos/diplotech-1024.png 2x" alt="Logotipo de DiploTech" class="logo-dt logo-dt--hero">
         </div>
       </div>
     </section>
 
-    <section class="seccion seccion--tinte" id="stack">
+    <section class="seccion seccion--tinte" id="servicios">
       <div class="contenedor aparecer">
         <div class="seccion__cabecera">
-          <span class="ceja">02 · Tecnologías</span>
-          <h2 class="seccion__titulo">Stack</h2>
+          <span class="ceja">01 · Qué hacemos por ti</span>
+          <h2 class="seccion__titulo">Dos líneas claras, sin mezclar mundos.</h2>
+          <p class="seccion__intro">Elige si necesitas poner a punto o reparar tu ordenador personal o si buscas una solución digital a medida para tu empresa o asociación.</p>
         </div>
-        <div class="stack">
-          <div class="stack__grupo">
-            <h3>Android</h3>
-            <div class="stack__items"><span>Kotlin</span><span>Jetpack Compose</span><span>CameraX</span><span>WorkManager</span><span>Firebase</span></div>
+
+        <div class="selector-dual" role="tablist" aria-label="Líneas de servicio de DiploTech">
+          <button type="button" class="selector-dual__tab" role="tab" id="tab-particulares" data-panel="panel-particulares" aria-selected="true" tabindex="0">
+            <span class="selector-dual__kicker">Línea 01 · Particulares y Autónomos</span>
+            <span class="selector-dual__titulo">Reparación y Puesta a Punto de PC</span>
+            <span class="selector-dual__sub">Limpieza de virus, formateo, RAM, tarjetas de red y SSD con tarifas claras.</span>
+          </button>
+          <button type="button" class="selector-dual__tab" role="tab" id="tab-empresas" data-panel="panel-empresas" aria-selected="false" tabindex="-1">
+            <span class="selector-dual__kicker">Línea 02 · Empresas y Asociaciones</span>
+            <span class="selector-dual__titulo">Webs, Apps y Nube Privada</span>
+            <span class="selector-dual__sub">Software honesto en propiedad, sin cuotas abusivas y adaptado a tu equipo.</span>
+          </button>
+        </div>
+
+        <!-- PANEL 1: PARTICULARES (SOPORTE Y HARDWARE) -->
+        <div role="tabpanel" id="panel-particulares" aria-labelledby="tab-particulares">
+          <div class="panel-servicios">
+            <div class="garantias-tira">
+              <div class="garantia-item">
+                <span class="garantia-num">1</span>
+                <div>
+                  <strong>Cita previa sin esperas</strong>
+                  <span>Entrega y recogida en Salobreña de lunes a sábado (08:00 a 20:00).</span>
+                </div>
+              </div>
+              <div class="garantia-item">
+                <span class="garantia-num">2</span>
+                <div>
+                  <strong>Diagnóstico 15 € (descontables)</strong>
+                  <span>Si no sabes qué falla, lo reviso y esos 15 € se descuentan al 100 % si reparas.</span>
+                </div>
+              </div>
+              <div class="garantia-item">
+                <span class="garantia-num">3</span>
+                <div>
+                  <strong>Tus datos y piezas, con respeto</strong>
+                  <span>Te confirmo cualquier pieza o ampliación antes de instalarla.</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="servicios-grid">
+              <article class="servicio-card">
+                <div>
+                  <div class="servicio-card__top">
+                    <span class="servicio-card__cat">Seguridad</span>
+                    <span class="precio-badge">Desde 35 €</span>
+                  </div>
+                  <h3>Limpieza de virus y malware</h3>
+                  <p class="servicio-card__desc">Si el ordenador abre ventanas raras, va lento de repente o el navegador está secuestrado.</p>
+                  <ul class="servicio-lista">
+                    <li>Desinfección profunda de virus, troyanos y adware</li>
+                    <li>Limpieza de navegadores y extensiones maliciosas</li>
+                    <li>Optimización del arranque y parches de seguridad</li>
+                  </ul>
+                </div>
+                <button type="button" class="boton boton--suave" data-select-service="virus">Pedir cita para limpieza →</button>
+              </article>
+
+              <article class="servicio-card">
+                <div>
+                  <div class="servicio-card__top">
+                    <span class="servicio-card__cat">Sistema limpio</span>
+                    <span class="precio-badge">Desde 40 €</span>
+                  </div>
+                  <h3>Formateo y reinstalación completa</h3>
+                  <p class="servicio-card__desc">Deja tu portátil o torre como recién salido de la caja, fluido, estable y sin programas basura.</p>
+                  <ul class="servicio-lista">
+                    <li>Instalación limpia de Windows 11 o Linux</li>
+                    <li>Controladores oficiales y programas esenciales</li>
+                    <li>Opción con copia de seguridad de tus fotos/archivos (desde 55 €)</li>
+                  </ul>
+                </div>
+                <button type="button" class="boton boton--suave" data-select-service="formateo">Pedir cita para formateo →</button>
+              </article>
+
+              <article class="servicio-card">
+                <div>
+                  <div class="servicio-card__top">
+                    <span class="servicio-card__cat">Hardware</span>
+                    <span class="precio-badge">Desde 25 € + pieza</span>
+                  </div>
+                  <h3>Cambio de RAM, tarjetas de red y piezas</h3>
+                  <p class="servicio-card__desc">Sustitución o ampliación limpia de componentes internos comprobando compatibilidad.</p>
+                  <ul class="servicio-lista">
+                    <li>Ampliación de memoria RAM en sobremesa o portátil</li>
+                    <li>Tarjetas de red Wi-Fi / Bluetooth / Ethernet PCIe</li>
+                    <li>Fuentes de alimentación, ventiladores y baterías</li>
+                  </ul>
+                </div>
+                <button type="button" class="boton boton--suave" data-select-service="componentes">Pedir cita para componentes →</button>
+              </article>
+
+              <article class="servicio-card">
+                <div>
+                  <div class="servicio-card__top">
+                    <span class="servicio-card__cat">Velocidad</span>
+                    <span class="precio-badge">Desde 55 € + SSD</span>
+                  </div>
+                  <h3>Cambio a disco SSD (revivir PC lento)</h3>
+                  <p class="servicio-card__desc">El cambio que más rejuvenece un ordenador: pasa de tardar minutos en encender a pocos segundos.</p>
+                  <ul class="servicio-lista">
+                    <li>Montaje de SSD SATA o NVMe de primera marca</li>
+                    <li>Instalación limpia o clonado de tu sistema actual</li>
+                    <li>Alternativa ligera si tu PC antiguo no soporta Windows 11</li>
+                  </ul>
+                </div>
+                <button type="button" class="boton boton--suave" data-select-service="ssd">Pedir cita para SSD →</button>
+              </article>
+
+              <article class="servicio-card">
+                <div>
+                  <div class="servicio-card__top">
+                    <span class="servicio-card__cat">Mantenimiento</span>
+                    <span class="precio-badge">Desde 35 €</span>
+                  </div>
+                  <h3>Limpieza física interna y pasta térmica</h3>
+                  <p class="servicio-card__desc">Ideal cuando el equipo hace mucho ruido de ventilador, quema al tocarlo o se apaga solo.</p>
+                  <ul class="servicio-lista">
+                    <li>Limpieza interna de polvo, disipadores y filtros</li>
+                    <li>Sustitución de pasta térmica de alta conductividad</li>
+                    <li>Sobremesa desde 35 € · Portátil desde 45 €</li>
+                  </ul>
+                </div>
+                <button type="button" class="boton boton--suave" data-select-service="limpieza_fisica">Pedir cita para mantenimiento →</button>
+              </article>
+
+              <article class="servicio-card servicio-card--especial">
+                <div>
+                  <div class="servicio-card__top">
+                    <span class="servicio-card__cat">A medida</span>
+                    <span class="precio-badge">Bajo presupuesto</span>
+                  </div>
+                  <h3>Sistemas avanzados y encargos especiales</h3>
+                  <p class="servicio-card__desc">Configuraciones fuera de lo estándar que requieren estudio previo de compatibilidad de piezas y horas de ingeniería.</p>
+                  <ul class="servicio-lista">
+                    <li>Estaciones de trabajo con arranque dual y sistemas a medida</li>
+                    <li>Servidores domésticos NAS, Docker y copias automatizadas</li>
+                    <li>Primero hablamos por teléfono o correo para validar tu hardware</li>
+                  </ul>
+                </div>
+                <button type="button" class="boton boton--suave" data-select-service="otro" data-select-via="llamada">Agendar llamada / Consultar →</button>
+              </article>
+            </div>
           </div>
-          <div class="stack__grupo">
-            <h3>Web</h3>
-            <div class="stack__items"><span>TypeScript</span><span>React</span><span>Vite</span><span>Tailwind</span><span>HTML/CSS</span></div>
-          </div>
-          <div class="stack__grupo">
-            <h3>iOS</h3>
-            <div class="stack__items"><span>Swift</span><span>SwiftUI</span><span>WKWebView</span></div>
-          </div>
-          <div class="stack__grupo">
-            <h3>Backend</h3>
-            <div class="stack__items"><span>PHP</span><span>MariaDB</span><span>REST APIs</span><span>SLiMS</span></div>
-          </div>
-          <div class="stack__grupo">
-            <h3>Linux & Sistemas</h3>
-            <div class="stack__items"><span>Linux (Muy avanzado)</span><span>Kernel & Parches</span><span>Docker</span><span>Bash scripting</span><span>AluminiumOS</span><span>ZimaOS</span><span>Nginx</span><span>Synology (NAS)</span></div>
-          </div>
-          <div class="stack__grupo">
-            <h3>Hardware</h3>
-            <div class="stack__items"><span>Montaje y desmontaje</span><span>Diagnóstico</span><span>Actualización de componentes</span><span>Refrigeración</span><span>Instalación de sistemas</span></div>
+        </div>
+
+        <!-- PANEL 2: EMPRESAS Y ASOCIACIONES (SOFTWARE, WEB Y NUBE) -->
+        <div role="tabpanel" id="panel-empresas" aria-labelledby="tab-empresas" hidden="until-found">
+          <div class="panel-servicios">
+            <div class="servicios-grid">
+              <article class="servicio-card">
+                <div>
+                  <div class="servicio-card__top">
+                    <span class="servicio-card__cat">Presencia digital</span>
+                    <span class="precio-badge">A medida</span>
+                  </div>
+                  <h3>Páginas web rápidas y sin ataduras</h3>
+                  <p class="servicio-card__desc">Webs ligeras, bien posicionadas en Google y fáciles de mantener, sin plantillas lentas ni cuotas infladas.</p>
+                  <ul class="servicio-lista">
+                    <li>Diseño cuidado y adaptable a móvil con máxima puntuación de velocidad</li>
+                    <li>SEO local, textos legales RGPD y dominio/correo profesional</li>
+                    <li>Panel sencillo si necesitas actualizar noticias o catálogo</li>
+                  </ul>
+                  <a class="caso-real" href="https://www.corrientelebeche.es/lebeche/" target="_blank" rel="noopener">Ver caso real: Asociación Lebeche ↗</a>
+                </div>
+                <button type="button" class="boton boton--suave" data-select-service="otro" data-select-via="llamada">Hablar sobre mi web →</button>
+              </article>
+
+              <article class="servicio-card">
+                <div>
+                  <div class="servicio-card__top">
+                    <span class="servicio-card__cat">Soberanía de datos</span>
+                    <span class="precio-badge">A medida</span>
+                  </div>
+                  <h3>Nube privada propia (Nextcloud / NAS)</h3>
+                  <p class="servicio-card__desc">Tu propio equivalente a Google Drive y Office colaborativo en tu servidor, sin pagar suscripción mensual por cada miembro.</p>
+                  <ul class="servicio-lista">
+                    <li>Archivos compartidos por departamentos, calendario y contactos</li>
+                    <li>Edición de documentos colaborativa y copias cifradas</li>
+                    <li>Ideal para asociaciones, despachos y pequeñas empresas</li>
+                  </ul>
+                  <a class="caso-real" href="https://nube.corrientelebeche.es/" target="_blank" rel="noopener">Ver caso real: Nube Lebeche ↗</a>
+                </div>
+                <button type="button" class="boton boton--suave" data-select-service="otro" data-select-via="llamada">Consultar nube privada →</button>
+              </article>
+
+              <article class="servicio-card">
+                <div>
+                  <div class="servicio-card__top">
+                    <span class="servicio-card__cat">Software propio</span>
+                    <span class="precio-badge">A medida</span>
+                  </div>
+                  <h3>Apps móviles y herramientas internas</h3>
+                  <p class="servicio-card__desc">Aplicaciones Android, iOS y aplicaciones web (PWA) pensadas para digitalizar procesos concretos de tu actividad.</p>
+                  <ul class="servicio-lista">
+                    <li>Apps nativas Android (Kotlin) e iOS (Swift) y paneles web</li>
+                    <li>Lectura de códigos/QR, sincronización offline y APIs REST</li>
+                    <li>Trato directo con el ingeniero que construye el producto</li>
+                  </ul>
+                  <a class="caso-real" href="portfolio.html#proyectos">Ver los 13 proyectos en el Portfolio →</a>
+                </div>
+                <button type="button" class="boton boton--suave" data-select-service="otro" data-select-via="correo">Contarme tu proyecto →</button>
+              </article>
+            </div>
           </div>
         </div>
       </div>
     </section>
-    <section class="seccion" id="proyectos">
+
+    <section class="seccion" id="cita">
       <div class="contenedor">
         <div class="seccion__cabecera aparecer">
-          <span class="ceja">03 · Trabajo seleccionado</span>
-          <h2 class="seccion__titulo">Proyectos</h2>
-          <p class="seccion__intro">Productos reales en producción y proyectos de I+D propios, diseñados y desarrollados de extremo a extremo.</p>
+          <span class="ceja">02 · Agenda sincronizada</span>
+          <h2 class="seccion__titulo">Pedir cita o agendar consulta</h2>
+          <p class="seccion__intro">Indica exactamente el servicio que necesitas para reservar hora de entrega en Salobreña. Si se trata de otro encargo o un proyecto a medida, agendamos una llamada telefónica o hablamos por correo.</p>
         </div>
-        <div class="filtros aparecer" role="tablist" aria-label="Filtrar proyectos por categoría">
-          <button class="filtro activo" data-filtro="todos" role="tab" aria-selected="true">Todos (13)</button>
-          <button class="filtro" data-filtro="mobile" role="tab" aria-selected="false">Mobile</button>
-          <button class="filtro" data-filtro="web" role="tab" aria-selected="false">Web & Backend</button>
-          <button class="filtro" data-filtro="sistemas" role="tab" aria-selected="false">Sistemas & Cloud</button>
-          <button class="filtro" data-filtro="id" role="tab" aria-selected="false">I+D / Hardware</button>
-        </div>
-        <div class="grid">
-        <!-- PROYECTOS:INICIO -->
-          <article class="proyecto aparecer" data-categoria="mobile">
-            <div class="proyecto__top"><span class="proyecto__tag">Android · Kotlin</span><span class="proyecto__num">01</span></div>
-            <h3 class="proyecto__titulo">Barrioteca — App Android</h3>
-            <p class="proyecto__texto">Gestión de préstamos, escáner de códigos de barras, inicio de sesión local y sincronización desatendida con Jetpack Compose.</p>
-            <div class="proyecto__enlaces"><a class="flecha" href="https://github.com/jesuscastilla/barrioteca-android" target="_blank" rel="noopener">GitHub ↗</a></div>
-          </article>
-          <article class="proyecto aparecer" data-categoria="mobile">
-            <div class="proyecto__top"><span class="proyecto__tag">Android · Kotlin</span><span class="proyecto__num">02</span></div>
-            <h3 class="proyecto__titulo">Mondera's App</h3>
-            <p class="proyecto__texto">Calendario CalDAV (Nextcloud), correo, panel web y explorador de archivos de Synology unificados en una sola app Android para las organizadoras de Lebeche; Material 3 y modo oscuro.</p>
-            <div class="proyecto__enlaces"><a class="flecha" href="https://github.com/jesuscastilla/monderas-app" target="_blank" rel="noopener">GitHub ↗</a></div>
-          </article>
-          <article class="proyecto aparecer" data-categoria="web">
-            <div class="proyecto__top"><span class="proyecto__tag">Web · React</span><span class="proyecto__num">03</span></div>
-            <h3 class="proyecto__titulo">Barrioteca — Web/PWA</h3>
-            <p class="proyecto__texto">Frontend con React 19, Vite y Tailwind. Interacción instantánea sin service workers que rompan la actualización.</p>
-            <div class="proyecto__enlaces"><a class="flecha" href="https://www.corrientelebeche.es/barrioteca/" target="_blank" rel="noopener">En vivo ↗</a><a class="flecha" href="https://github.com/jesuscastilla/barrioteca-web" target="_blank" rel="noopener">GitHub ↗</a></div>
-          </article>
-          <article class="proyecto aparecer" data-categoria="web">
-            <div class="proyecto__top"><span class="proyecto__tag">Web · HTML/CSS/JS</span><span class="proyecto__num">04</span></div>
-            <h3 class="proyecto__titulo">Web oficial Lebeche</h3>
-            <p class="proyecto__texto">Sitio estático e indexable alimentado por JSON, con panel de administración propio para editar contenidos.</p>
-            <div class="proyecto__enlaces"><a class="flecha" href="https://www.corrientelebeche.es/lebeche/" target="_blank" rel="noopener">En vivo ↗</a><a class="flecha" href="https://github.com/jesuscastilla/lebeche-web" target="_blank" rel="noopener">GitHub ↗</a></div>
-          </article>
-          <article class="proyecto aparecer" data-categoria="sistemas">
-            <div class="proyecto__top"><span class="proyecto__tag">Cloud · Docker</span><span class="proyecto__num">05</span></div>
-            <h3 class="proyecto__titulo">Nube Lebeche — Nextcloud</h3>
-            <p class="proyecto__texto">Nube privada autohospedada para la asociación Lebeche: Nextcloud 35 en Docker sobre Synology, con archivos compartidos por comisiones, calendarios CalDAV, contactos CardDAV, correo integrado y edición ofimática colaborativa.</p>
-            <div class="proyecto__enlaces"><a class="flecha" href="https://nube.corrientelebeche.es/" target="_blank" rel="noopener">En vivo ↗</a><a class="flecha" href="https://github.com/jesuscastilla/lebeche-nextcloud" target="_blank" rel="noopener">GitHub ↗</a></div>
-          </article>
-          <article class="proyecto aparecer" data-categoria="mobile">
-            <div class="proyecto__top"><span class="proyecto__tag">iOS · Swift</span><span class="proyecto__num">06</span></div>
-            <h3 class="proyecto__titulo">Barrioteca — iOS</h3>
-            <p class="proyecto__texto">Cascarón nativo (WKWebView + SwiftUI) con acceso a cámara para el escáner de códigos.</p>
-            <div class="proyecto__enlaces"><a class="flecha" href="https://github.com/jesuscastilla/barrioteca-ios" target="_blank" rel="noopener">GitHub ↗</a></div>
-          </article>
-          <article class="proyecto aparecer" data-categoria="web">
-            <div class="proyecto__top"><span class="proyecto__tag">Backend · PHP</span><span class="proyecto__num">07</span></div>
-            <h3 class="proyecto__titulo">Backend SLiMS</h3>
-            <p class="proyecto__texto">API REST y scripts de importación de ISBN sobre SLiMS (PHP 8 + MariaDB).</p>
-            <div class="proyecto__enlaces"><a class="flecha" href="https://www.corrientelebeche.es/slims/" target="_blank" rel="noopener">En vivo ↗</a><a class="flecha" href="https://github.com/jesuscastilla/barrioteca-slims" target="_blank" rel="noopener">GitHub ↗</a></div>
-          </article>
-          <article class="proyecto aparecer" data-categoria="sistemas">
-            <div class="proyecto__top"><span class="proyecto__tag">Sistemas · Aluminium OS</span><span class="proyecto__num">08</span></div>
-            <h3 class="proyecto__titulo">TapeOS</h3>
-            <p class="proyecto__texto">Sistema operativo propio de software libre (GPLv3), con identidad andaluza, que convierte PCs x86_64 en Android de escritorio: dos ediciones (TapeOS Free sobre Android-x86 sin Google y TapeOS Estándar sobre Aluminium OS con Google), con framework propio e instalador nativo para Windows.</p>
-            <div class="proyecto__enlaces"><a class="flecha" href="https://github.com/jesuscastilla/TapeOS" target="_blank" rel="noopener">GitHub ↗</a></div>
-          </article>
-          <article class="proyecto aparecer" data-categoria="sistemas">
-            <div class="proyecto__top"><span class="proyecto__tag">Infraestructura</span><span class="proyecto__num">09</span></div>
-            <h3 class="proyecto__titulo">Infraestructura NAS</h3>
-            <p class="proyecto__texto">Hosting autogestionado en Synology: Web Station + Nginx, Docker, certificados, proxies inversos con Cloudflare y servicios como Nextcloud, correo y newsletter.</p>
-          </article>
-          <article class="proyecto aparecer" data-categoria="sistemas">
-            <div class="proyecto__top"><span class="proyecto__tag">Infraestructura · Linux</span><span class="proyecto__num">10</span></div>
-            <h3 class="proyecto__titulo">Servidor auxiliar ZimaOS</h3>
-            <p class="proyecto__texto">Servidor x86 con ZimaOS dedicado a los servicios Docker de Lebeche: OnlyOffice para edición ofimática y HPB (High Performance Backend) para Nextcloud Talk, con almacenamiento persistente, arranque automático y actualizaciones controladas.</p>
-          </article>
-          <article class="proyecto aparecer" data-categoria="sistemas">
-            <div class="proyecto__top"><span class="proyecto__tag">Sistemas · Hackintosh</span><span class="proyecto__num">11</span></div>
-            <h3 class="proyecto__titulo">Hackintosh — macOS 26 en PC</h3>
-            <p class="proyecto__texto">macOS 26 Tahoe sobre hardware no-Apple (ASUS PRIME Z590-P WIFI + i5-11600K + RX 5700 XT): OpenCore 1.0.8, SMBIOS MacPro7,1, Wi-Fi/Bluetooth Intel AX201 y arranque dual con Windows.</p>
-            <div class="proyecto__enlaces"><a class="flecha" href="https://github.com/jesuscastilla/hackintosh-Z590" target="_blank" rel="noopener">GitHub ★ 1 ↗</a></div>
-          </article>
-          <article class="proyecto aparecer" data-categoria="sistemas">
-            <div class="proyecto__top"><span class="proyecto__tag">Desktop · Python</span><span class="proyecto__num">12</span></div>
-            <h3 class="proyecto__titulo">MD2NormalPeople</h3>
-            <p class="proyecto__texto">Conversor de Markdown a PDF vertical A4 para gente normal: sin pandoc ni LaTeX, con interfaz gráfica (GUI) y motor Chromium headless para Windows 10/11.</p>
-            <div class="proyecto__enlaces"><a class="flecha" href="https://github.com/jesuscastilla/MDtoNormalPeople" target="_blank" rel="noopener">GitHub ↗</a></div>
-          </article>
-          <article class="proyecto aparecer" data-categoria="id">
-            <div class="proyecto__top"><span class="proyecto__tag">I+D · Android x86</span><span class="proyecto__num">13</span></div>
-            <h3 class="proyecto__titulo">GoogleTVx86</h3>
-            <p class="proyecto__texto">Port nativo de Google TV (Android 16 x86_64) a PCs: arranque desde USB o instalación en disco, HALs reales de hardware en lugar de los del emulador y soporte de Play Store. Proyecto de I+D en fase inicial.</p>
-            <div class="proyecto__enlaces"><a class="flecha" href="https://github.com/jesuscastilla/GoogleTVx86" target="_blank" rel="noopener">GitHub ↗</a></div>
-          </article>
-        <!-- PROYECTOS:FIN -->
+
+        <div class="cita-layout">
+          <aside class="cita-info aparecer">
+            <div class="cita-tarjeta-lateral">
+              <h3>Cómo funciona la cita previa</h3>
+              <ul class="cita-datos-lista">
+                <li>
+                  <strong>Horario de recepción y llamadas</strong>
+                  Lunes a sábado, de 08:00 a 20:00 (sincronizado con Google Calendar).
+                </li>
+                <li>
+                  <strong>Ubicación en Salobreña (Granada)</strong>
+                  Por privacidad y para evitar esperas, la dirección exacta de entrega llega automáticamente a tu correo en cuanto confirmas la cita.
+                </li>
+                <li>
+                  <strong>¿Portátil? Trae su cargador</strong>
+                  Para pruebas de carga, batería y formateos completos es recomendable dejar el alimentador original.
+                </li>
+              </ul>
+            </div>
+
+            <div class="cita-tarjeta-lateral">
+              <h3>Contacto directo DiploTech</h3>
+              <p style="font-size:.88rem;color:var(--tinta-suave)">Teléfono profesional con WhatsApp y Google Messages:</p>
+              <div class="canales-rapidos">
+                <a class="canal-chip" href="https://wa.me/34687407347" target="_blank" rel="noopener">
+                  <strong>WhatsApp</strong>
+                  <span>+34 687 407 347 ↗</span>
+                </a>
+                <a class="canal-chip" href="sms:+34687407347">
+                  <strong>Google Messages / SMS</strong>
+                  <span>+34 687 407 347 →</span>
+                </a>
+                <a class="canal-chip" href="mailto:hola@diplotech.es">
+                  <strong>Correo electrónico</strong>
+                  <span>hola@diplotech.es →</span>
+                </a>
+              </div>
+            </div>
+          </aside>
+
+          <div class="cita-caja aparecer">
+            <form id="formCita" action="#" method="POST" novalidate aria-label="Formulario de reserva de cita y consultas">
+              <!-- Honeypot anti-spam -->
+              <div class="visually-hidden" aria-hidden="true">
+                <label for="empresa_web_hp">No rellenar este campo</label>
+                <input type="text" id="empresa_web_hp" name="empresa_web_hp" tabindex="-1" autocomplete="off">
+              </div>
+
+              <fieldset class="campo-grupo">
+                <legend class="campo-leyenda">1. ¿Qué servicio necesitas exactamente?</legend>
+                <span class="campo-ayuda">Selecciona el servicio concreto para cita de taller, o la última opción si es otra consulta.</span>
+                <div class="opciones-servicio">
+                  <label class="opcion-card">
+                    <input type="radio" name="servicio" value="virus" checked>
+                    <span class="opcion-card__cuerpo">
+                      <span class="opcion-card__fila">
+                        <span class="opcion-card__titulo">Limpieza de virus, malware y puesta a punto</span>
+                        <span class="opcion-card__precio">Desde 35 €</span>
+                      </span>
+                      <span class="opcion-card__sub">Desinfección completa, limpieza de navegador y optimización del sistema.</span>
+                    </span>
+                  </label>
+
+                  <label class="opcion-card">
+                    <input type="radio" name="servicio" value="formateo">
+                    <span class="opcion-card__cuerpo">
+                      <span class="opcion-card__fila">
+                        <span class="opcion-card__titulo">Formateo con reinstalación completa (Windows / Linux)</span>
+                        <span class="opcion-card__precio">Desde 40 €</span>
+                      </span>
+                      <span class="opcion-card__sub">Sistema limpio + drivers + programas básicos (con copia de datos desde 55 €).</span>
+                    </span>
+                  </label>
+
+                  <label class="opcion-card">
+                    <input type="radio" name="servicio" value="componentes">
+                    <span class="opcion-card__cuerpo">
+                      <span class="opcion-card__fila">
+                        <span class="opcion-card__titulo">Cambio de RAM, tarjeta de red u otro componente</span>
+                        <span class="opcion-card__precio">Desde 25 € + pieza</span>
+                      </span>
+                      <span class="opcion-card__sub">Instalación y prueba de memoria RAM, Wi-Fi/PCIe, fuente o ventilación.</span>
+                    </span>
+                  </label>
+
+                  <label class="opcion-card">
+                    <input type="radio" name="servicio" value="ssd">
+                    <span class="opcion-card__cuerpo">
+                      <span class="opcion-card__fila">
+                        <span class="opcion-card__titulo">Cambio a disco SSD (acelerar ordenador lento)</span>
+                        <span class="opcion-card__precio">Desde 55 € + SSD</span>
+                      </span>
+                      <span class="opcion-card__sub">Sustitución por SSD rápido con instalación limpia o clonado del disco actual.</span>
+                    </span>
+                  </label>
+
+                  <label class="opcion-card">
+                    <input type="radio" name="servicio" value="limpieza_fisica">
+                    <span class="opcion-card__cuerpo">
+                      <span class="opcion-card__fila">
+                        <span class="opcion-card__titulo">Limpieza física interna y cambio de pasta térmica</span>
+                        <span class="opcion-card__precio">Desde 35 €</span>
+                      </span>
+                      <span class="opcion-card__sub">Eliminación de polvo y sobrecalentamiento (sobremesa desde 35 €, portátil desde 45 €).</span>
+                    </span>
+                  </label>
+
+                  <label class="opcion-card">
+                    <input type="radio" name="servicio" value="diagnostico">
+                    <span class="opcion-card__cuerpo">
+                      <span class="opcion-card__fila">
+                        <span class="opcion-card__titulo">Diagnóstico de avería (no sé qué le ocurre al PC)</span>
+                        <span class="opcion-card__precio">15 € descontables</span>
+                      </span>
+                      <span class="opcion-card__sub">Revisión y presupuesto previo. Los 15 € se descuentan íntegros si aceptas la reparación.</span>
+                    </span>
+                  </label>
+
+                  <label class="opcion-card">
+                    <input type="radio" name="servicio" value="otro">
+                    <span class="opcion-card__cuerpo">
+                      <span class="opcion-card__fila">
+                        <span class="opcion-card__titulo">Otras cosas: sistemas a medida, Web / App / Nube o dudas</span>
+                        <span class="opcion-card__precio">Llamada o Correo</span>
+                      </span>
+                      <span class="opcion-card__sub">Estudiamos primero tu caso por teléfono o email antes de concertar entrega física.</span>
+                    </span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <div class="aviso-cita" id="avisoModoCita">
+                <strong>Cita presencial en Salobreña:</strong> entrega de equipo y revisión inicial. Por privacidad, recibirás la <strong>dirección exacta</strong> en tu correo electrónico al confirmarse la cita.
+              </div>
+
+              <!-- Visible solo en servicios presenciales -->
+              <fieldset class="campo-grupo" id="bloqueEquipo">
+                <legend class="campo-leyenda">2. Tipo de ordenador</legend>
+                <div class="pildoras-opciones">
+                  <label class="pildora-radio">
+                    <input type="radio" name="equipo" value="Portátil" checked>
+                    <span>Portátil</span>
+                  </label>
+                  <label class="pildora-radio">
+                    <input type="radio" name="equipo" value="Sobremesa (Torre)">
+                    <span>Sobremesa (Torre)</span>
+                  </label>
+                  <label class="pildora-radio">
+                    <input type="radio" name="equipo" value="Todo-en-uno / Mini PC">
+                    <span>Todo-en-uno / Mini PC</span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <!-- Visible solo cuando se elige "Otras cosas" -->
+              <fieldset class="campo-grupo" id="bloqueViaOtro" hidden>
+                <legend class="campo-leyenda">2. ¿Cómo prefieres que nos comuniquemos?</legend>
+                <span class="campo-ayuda">Para encargos especiales o software prefiero hablar contigo primero por teléfono o correo.</span>
+                <div class="pildoras-opciones">
+                  <label class="pildora-radio">
+                    <input type="radio" name="via_otro" value="llamada" checked>
+                    <span>Agendar una llamada telefónica</span>
+                  </label>
+                  <label class="pildora-radio">
+                    <input type="radio" name="via_otro" value="correo">
+                    <span>Comunicarme por correo electrónico</span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <!-- Selector de Fecha y Hora (visible en Cita presencial y en Llamada telefónica) -->
+              <fieldset class="campo-grupo" id="bloqueAgenda">
+                <legend class="campo-leyenda">3. Elige día y hora disponible (L–S, 08:00 a 20:00)</legend>
+                <div class="agenda-grid">
+                  <div class="campo" style="margin-bottom:0">
+                    <label for="citaFecha">Fecha <span class="req" aria-hidden="true">*</span></label>
+                    <input type="date" id="citaFecha" name="fecha" required>
+                  </div>
+                  <div>
+                    <span style="display:block;font-weight:700;font-size:.92rem;margin-bottom:6px">Tramos libres</span>
+                    <div id="contenedorHoras" aria-live="polite"></div>
+                  </div>
+                </div>
+              </fieldset>
+
+              <fieldset class="campo-grupo" style="margin-bottom:8px">
+                <legend class="campo-leyenda">Tus datos y detalles</legend>
+
+                <div class="campo">
+                  <label for="citaDetalles" id="labelDetalles">Marca/modelo aproximado y qué le ocurre al equipo <span class="req" aria-hidden="true">*</span></label>
+                  <textarea id="citaDetalles" name="detalles" required minlength="6" maxlength="1200" data-error="errDetalles" placeholder="Ej.: Portátil Lenovo, tarda mucho en arrancar, salen anuncios solos y necesito conservar la carpeta de fotos…"></textarea>
+                  <div id="errDetalles" class="campo-error">Cuéntame brevemente qué necesitas o qué síntoma tiene el equipo.</div>
+                </div>
+
+                <div class="campo">
+                  <label for="citaNombre">Nombre y apellidos <span class="req" aria-hidden="true">*</span></label>
+                  <input type="text" id="citaNombre" name="nombre" autocomplete="name" required minlength="2" maxlength="100" data-error="errNombre" enterkeyhint="next">
+                  <div id="errNombre" class="campo-error">Introduce tu nombre para identificar la cita.</div>
+                </div>
+
+                <div class="campos-fila">
+                  <div class="campo">
+                    <label for="citaTelefono">Teléfono (móvil / WhatsApp) <span class="req" id="reqTelefono" aria-hidden="true">*</span></label>
+                    <input type="tel" id="citaTelefono" name="telefono" autocomplete="tel" inputmode="tel" required pattern="[0-9+\s()-]{7,20}" data-error="errTelefono" enterkeyhint="next">
+                    <div id="errTelefono" class="campo-error">Introduce un número de teléfono válido (ej. 600 123 456).</div>
+                  </div>
+                  <div class="campo">
+                    <label for="citaEmail">Correo electrónico <span class="req" aria-hidden="true">*</span></label>
+                    <input type="email" id="citaEmail" name="email" autocomplete="email" autocorrect="off" autocapitalize="none" spellcheck="false" required data-error="errEmail" enterkeyhint="done">
+                    <div id="errEmail" class="campo-error">Introduce un correo válido (ej. nombre@correo.com) para recibir la confirmación.</div>
+                  </div>
+                </div>
+
+                <div class="campo-check">
+                  <input type="checkbox" id="citaPrivacidad" name="privacidad" required data-error="errPrivacidad">
+                  <label for="citaPrivacidad">He leído y acepto la <a href="privacidad.html" target="_blank">Política de privacidad</a> para la gestión de mi cita o consulta mediante Google Workspace. <span class="req" aria-hidden="true">*</span></label>
+                </div>
+              </fieldset>
+
+              <button type="submit" class="boton boton--verde" id="btnEnviarCita" style="width:100%">Confirmar cita previa en Salobreña</button>
+
+              <div id="citaResultado" class="cita-resultado" role="status" aria-live="polite" hidden></div>
+            </form>
+          </div>
         </div>
       </div>
     </section>
+
     <section class="cta aparecer">
       <div class="cta__interior">
         <div>
-          <span class="ceja" style="color:#C9DCC2">04 · Contacto</span>
-          <h2>¿Hablamos?</h2>
-          <p>Si quieres comentar un proyecto, una colaboración o simplemente charlar de tecnología, estaré encantado de leerte.</p>
+          <span class="ceja" style="color:#C9DCC2">Ingeniería detrás de DiploTech</span>
+          <h2>¿Quieres conocer quién está al mando?</h2>
+          <p>Soy Jesús Castilla, desarrollador de software y especialista en Linux y sistemas. Puedes explorar mis 13 proyectos en producción e I+D o descargar mi currículum.</p>
         </div>
-        <a class="boton boton--verde" href="contacto.html">Contactar</a>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <a class="boton boton--verde" href="portfolio.html">Ver Portfolio técnico</a>
+          <a class="boton boton--fantasma" style="border-color:#C9DCC2;color:#fff" href="curriculum.html">Ver CV</a>
+        </div>
       </div>
     </section>
   </main>
@@ -251,20 +605,21 @@
     <div class="contenedor">
       <div class="pie__interior">
         <div class="pie__marca">
-          <img src="assets/logo-blanco.png" alt="DiploTech">
-          <span>Jesús Castilla</span>
+          <img src="assets/logos/diplotech-blanco-64.png" srcset="assets/logos/diplotech-blanco-64.png 1x, assets/logos/diplotech-blanco-128.png 2x" width="30" height="30" alt="DiploTech">
+          <span>DiploTech · Jesús Castilla</span>
         </div>
         <nav class="pie__enlaces">
-          <a href="index.html">Inicio</a>
+          <a href="#servicios">Servicios</a>
+          <a href="#cita">Pedir cita</a>
+          <a href="portfolio.html">Portfolio</a>
           <a href="curriculum.html">Currículum</a>
           <a href="contacto.html">Contacto</a>
-          <a href="https://github.com/jesuscastilla" target="_blank" rel="noopener">GitHub</a>
-          <a href="https://www.linkedin.com/in/jesuscastillalacal" target="_blank" rel="noopener">LinkedIn</a>
+          <a href="marca.html">Kit de marca</a>
           <a href="aviso-legal.html">Aviso legal</a>
           <a href="privacidad.html">Privacidad</a>
         </nav>
       </div>
-      <p class="pie__fin">© 2026 Jesús Castilla · DiploTech</p>
+      <p class="pie__fin">© 2026 DiploTech · Jesús Castilla · Salobreña (Granada) · Tel. / WhatsApp: +34 687 407 347</p>
     </div>
   </footer>
 
@@ -293,33 +648,9 @@
       entradas.forEach((e) => {
         if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); }
       });
-    }, { threshold: 0.08 });
+    }, { threshold: 0.06 });
     document.querySelectorAll('.aparecer').forEach((el) => obs.observe(el));
-
-    // Filtros de proyectos
-    const filtros = document.querySelectorAll('.filtro');
-    const proyectos = document.querySelectorAll('.proyecto');
-    filtros.forEach(btn => {
-      btn.addEventListener('click', () => {
-        filtros.forEach(b => {
-          b.classList.remove('activo');
-          b.setAttribute('aria-selected', 'false');
-        });
-        btn.classList.add('activo');
-        btn.setAttribute('aria-selected', 'true');
-        const cat = btn.dataset.filtro;
-        proyectos.forEach(p => {
-          if (cat === 'todos' || p.dataset.categoria === cat) {
-            p.classList.remove('oculto');
-            p.classList.add('visible');
-          } else {
-            p.classList.add('oculto');
-          }
-        });
-      });
-    });
   </script>
+  <script src="scripts/citas.js"></script>
 </body>
 </html>
-
-

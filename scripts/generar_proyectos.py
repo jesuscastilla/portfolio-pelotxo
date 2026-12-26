@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Genera la sección de proyectos de index.html e index-en.html a partir de
+"""Genera la sección de proyectos de portfolio.html y portfolio-en.html a partir de
 proyectos.json y de la API pública de GitHub (descripción, estrellas, etc.)."""
 import json
 import os
@@ -14,7 +14,12 @@ INICIO = "        <!-- PROYECTOS:INICIO -->"
 FIN = "        <!-- PROYECTOS:FIN -->"
 
 
+_CACHE = {}
+
+
 def api_repo(user, repo):
+    if repo in _CACHE:
+        return _CACHE[repo]
     url = f"https://api.github.com/repos/{user}/{repo}"
     req = urllib.request.Request(url, headers={
         "User-Agent": "diplotech-generador",
@@ -24,7 +29,8 @@ def api_repo(user, repo):
         req.add_header("Authorization", "Bearer " + TOKEN)
     try:
         with urllib.request.urlopen(req, timeout=20) as r:
-            return json.loads(r.read().decode("utf-8"))
+            _CACHE[repo] = json.loads(r.read().decode("utf-8"))
+            return _CACHE[repo]
     except Exception as e:
         print(f"  ! API {repo}: {e}")
         return {}
@@ -75,7 +81,7 @@ def main():
 
     check = "--check" in sys.argv
     cambia = False
-    for lang, archivo in (("es", "index.html"), ("en", "index-en.html")):
+    for lang, archivo in (("es", "portfolio.html"), ("en", "portfolio-en.html")):
         p = os.path.join(BASE, archivo)
         with open(p, "r", encoding="utf-8") as f:
             s = f.read()
