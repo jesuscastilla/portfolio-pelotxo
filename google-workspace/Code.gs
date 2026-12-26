@@ -1,38 +1,52 @@
 /**
  * ============================================================================
  * DIPLOTECH — BACKEND DE CITAS Y CONSULTAS EN GOOGLE WORKSPACE
- * Cuenta recomendada de ejecución: hola@diplotech.es
+ * Ejecutado desde: hola@diplotech.es (Google Workspace)
+ * Unido a: jesuscastillalacal@gmail.com (bloqueo dual de calendarios + CRM compartido)
  *
  * Funcionalidades:
- *  1. doGet(?action=slots&date=YYYY-MM-DD):
- *     Lee Google Calendar en tiempo real (Lunes a Sábado, 08:00 a 20:00)
- *     y devuelve únicamente las franjas libres.
- *  2. doPost(JSON):
+ *  1. inicializarTodo():
+ *     Ejecútala una sola vez desde el editor de Apps Script en hola@diplotech.es
+ *     para autorizar Calendar, Sheets y Gmail, crear la hoja CRM y compartirla
+ *     con jesuscastillalacal@gmail.com.
+ *  2. doGet(?action=slots&date=YYYY-MM-DD):
+ *     Lee en tiempo real TANTO el calendario de hola@diplotech.es COMO el
+ *     calendario personal jesuscastillalacal@gmail.com (L–S, 08:00–20:00, Europe/Madrid)
+ *     y devuelve únicamente las franjas libres en ambos.
+ *  3. doPost(JSON):
  *     - "presencial" (servicios básicos cerrados): bloquea cita en Calendar,
- *       registra orden en Google Sheets y envía email CON la dirección exacta.
+ *       registra orden en Google Sheets y envía email desde hola@diplotech.es
+ *       CON la dirección exacta leída desde la pestaña "Configuración" (B2).
  *     - "llamada" (otras cosas / a medida): agenda llamada en Calendar,
  *       registra en Google Sheets y envía email SIN dirección física.
  *     - "correo" (otras cosas / email): registra consulta en Google Sheets
- *       y envía acuse + aviso directo a hola@diplotech.es SIN dirección física.
+ *       y envía acuse + aviso interno SIN dirección física.
  * ============================================================================
  */
 
 const CONFIG = {
   TIMEZONE: 'Europe/Madrid',
-  CALENDAR_ID: 'primary', // 'primary' usa el calendario principal de hola@diplotech.es
-  SPREADSHEET_ID: '',     // Si se deja vacío, se crea automáticamente en Google Drive la primera vez
+  CALENDAR_ID: 'primary', // Calendario principal de hola@diplotech.es (donde se crean las citas)
+  // Calendarios que se consultan para bloquear huecos ocupados (empresa + personal):
+  CONFLICT_CALENDAR_IDS: ['primary', 'jesuscastillalacal@gmail.com'],
+  // Cuentas adicionales con acceso de editor a la hoja CRM de Google Sheets:
+  SHARE_SHEET_WITH: ['jesuscastillalacal@gmail.com'],
+  SPREADSHEET_ID: '',     // Si se deja vacío, se crea automáticamente en Google Drive
   SPREADSHEET_NAME: 'DiploTech — Gestión de Citas y Taller',
+  CONFIG_SHEET_NAME: 'Configuración',
+  REQUESTS_SHEET_NAME: 'Solicitudes',
   OWNER_EMAIL: 'hola@diplotech.es',
+  SECONDARY_NOTIFY_EMAIL: 'jesuscastillalacal@gmail.com',
   OWNER_NAME: 'DiploTech · Jesús Castilla',
   BUSINESS_PHONE: '+34 687 407 347',
   SLOT_MINUTES: 30,
   MIN_NOTICE_HOURS: 2,
   MAX_DAYS_AHEAD: 28,
 
-  // PRIVADO: Esta dirección NUNCA está en la web pública.
-  // Solo se envía por email al cliente cuando confirma una cita presencial de taller.
+  // PRIVADO: Puedes dejar esto sin tocar y escribir tu dirección directamente
+  // en la celda B2 de la pestaña "Configuración" de tu Google Sheet.
   EXACT_ADDRESS: 'Calle [ESCRIBE AQUÍ TU DIRECCIÓN EXACTA], 18680 Salobreña (Granada)',
-  MAPS_URL: '', // Opcional: pega aquí un enlace de Google Maps a tu punto de entrega
+  MAPS_URL: '',
 
   // Horario de atención: Lunes (1) a Sábado (6) de 08:00 a 20:00. Domingo (0) cerrado.
   WORK_HOURS: {
@@ -54,6 +68,37 @@ const TARIFAS_BASE = {
   diagnostico: '15 € (descontables si repara)',
   otro: 'Bajo presupuesto previo'
 };
+
+/**
+ * Ejecútala UNA vez en Apps Script (como hola@diplotech.es) para autorizar
+ * todos los permisos (Calendar, Sheets, Gmail), crear la hoja CRM y verificar
+ * el enlace con el calendario personal jesuscastillalacal@gmail.com.
+ */
+function inicializarTodo() {
+  const ss = ensureSpreadsheet_();
+  const cal = getCalendar_();
+  const ownerNotify = getNotifyEmail_();
+  const addrInfo = getExactAddressConfig_(ss, 'es');
+
+  let personalCalOk = false;
+  try {
+    const personalCal = CalendarApp.getCalendarById('jesuscastillalacal@gmail.com');
+    if (personalCal) {
+      personalCal.getName();
+      personalCalOk = true;
+    }
+  } catch (_) {}
+
+  let mailQuota = -1;
+  try { mailQuota = MailApp.getRemainingDailyQuota(); } catch (_) {}
+
+  Logger.log('OK · Hoja CRM URL: ' + ss.getUrl());
+  Logger.log('OK · Calendario principal: ' + cal.getName());
+  Logger.log('OK · Calendario personal (jesuscastillalacal@gmail.com) conectado: ' + personalCalOk);
+  Logger.log('OK · Cuota diaria MailApp disponible: ' + mailQuota);
+  Logger.log('OK · Avisos internos a: ' + ownerNotify + ' (CC: ' + CONFIG.SECONDARY_NOTIFY_EMAIL + ')');
+  Logger.log('OK · Dirección configurada: ' + addrInfo.address);
+}
 
 /**
  * Endpoint GET: consulta de tramos horarios libres o estado del servicio.
@@ -104,7 +149,12 @@ function doPost(e) {
     const detalles = sanitize_(data.detalles || '', 1500);
 
     if (!nombre || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !detalles) {
-      return jsonResponse({ ok: false, error: lang === 'en' ? 'Please complete all required fields.' : 'Por favor, completa todos los campos obligatorios.' });
+      return jsonResponse({
+        ok: false,
+        error: lang === 'en'
+          ? 'Please complete all required fields.'
+          : 'Por favor, completa todos los campos obligatorios.'
+      });
     }
 
     // Regla estricta: "otro" no puede reservar cita presencial en taller
@@ -119,10 +169,20 @@ function doPost(e) {
 
     if (modo !== 'correo') {
       if (!telefono) {
-        return jsonResponse({ ok: false, error: lang === 'en' ? 'Phone number is required.' : 'El teléfono es obligatorio para citas y llamadas.' });
+        return jsonResponse({
+          ok: false,
+          error: lang === 'en'
+            ? 'Phone number is required.'
+            : 'El teléfono es obligatorio para citas y llamadas.'
+        });
       }
       if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || !/^\d{2}:\d{2}$/.test(hora)) {
-        return jsonResponse({ ok: false, error: lang === 'en' ? 'Invalid date or time.' : 'Fecha u hora no válida.' });
+        return jsonResponse({
+          ok: false,
+          error: lang === 'en'
+            ? 'Invalid date or time.'
+            : 'Fecha u hora no válida.'
+        });
       }
       const libres = getAvailableSlotsForDate_(fecha);
       if (libres.indexOf(hora) === -1) {
@@ -141,7 +201,11 @@ function doPost(e) {
       ? 'DT-' + ahoraStr + '-M' + sufijo
       : 'DT-' + fecha.replace(/-/g, '') + '-' + hora.replace(':', '');
 
-    // 1. Crear evento en Google Calendar (si es cita presencial o llamada)
+    // 1. Abrir o crear la hoja CRM (y leer configuración editable de dirección/Maps)
+    const ss = ensureSpreadsheet_();
+    const addrInfo = getExactAddressConfig_(ss, lang);
+
+    // 2. Crear evento en Google Calendar de hola@diplotech.es (si es cita presencial o llamada)
     if (modo === 'presencial' || modo === 'llamada') {
       const cal = getCalendar_();
       const inicio = parseLocalDateTime_(fecha, hora);
@@ -166,13 +230,13 @@ function doPost(e) {
 
       const opcionesEvento = { description: descEvento };
       if (modo === 'presencial') {
-        opcionesEvento.location = CONFIG.EXACT_ADDRESS;
+        opcionesEvento.location = addrInfo.hasExact ? addrInfo.address : 'Salobreña (Granada)';
       }
       cal.createEvent(tituloEvento, inicio, fin, opcionesEvento);
     }
 
-    // 2. Registrar en Google Sheets (CRM de Taller)
-    const sheetUrl = appendToSheet_({
+    // 3. Registrar en Google Sheets (CRM de Taller compartido con ambas cuentas)
+    const sheetUrl = appendToSheet_(ss, {
       codigo: codigo,
       modo: modo,
       fecha: fecha || '—',
@@ -186,7 +250,7 @@ function doPost(e) {
       detalles: detalles
     });
 
-    // 3. Enviar correos de confirmación (Cliente + Aviso interno a Jesús)
+    // 4. Enviar correos de confirmación (Cliente desde hola@diplotech.es + Aviso interno)
     sendEmails_({
       codigo: codigo,
       lang: lang,
@@ -200,7 +264,8 @@ function doPost(e) {
       servicioNombre: servicioNombre,
       equipo: equipo,
       detalles: detalles,
-      sheetUrl: sheetUrl
+      sheetUrl: sheetUrl,
+      addrInfo: addrInfo
     });
 
     return jsonResponse({ ok: true, code: codigo, mode: modo });
@@ -212,13 +277,13 @@ function doPost(e) {
 }
 
 /**
- * Calcula las franjas libres reales en Google Calendar para YYYY-MM-DD.
+ * Calcula las franjas libres reales en Europe/Madrid comprobando conflictos
+ * en TODOS los calendarios de CONFIG.CONFLICT_CALENDAR_IDS (empresa + personal).
  */
 function getAvailableSlotsForDate_(dateStr) {
-  const parts = dateStr.split('-').map(Number);
-  const dayStart = new Date(parts[0], parts[1] - 1, parts[2], 0, 0, 0);
-  const dayEnd = new Date(parts[0], parts[1] - 1, parts[2], 23, 59, 59);
-  const dow = dayStart.getDay(); // 0 = Domingo, 1..6 = Lunes..Sábado
+  const dayStart = parseLocalDateTime_(dateStr, '00:00');
+  const dayEnd = new Date(parseLocalDateTime_(dateStr, '23:59').getTime() + 59999);
+  const dow = parseInt(Utilities.formatDate(dayStart, CONFIG.TIMEZONE, 'u'), 10) % 7;
 
   const tramos = CONFIG.WORK_HOURS[dow];
   if (!tramos || !tramos.length) return [];
@@ -228,25 +293,37 @@ function getAvailableSlotsForDate_(dateStr) {
   const limiteFuturo = new Date(ahora.getTime() + CONFIG.MAX_DAYS_AHEAD * 86400 * 1000);
   if (dayStart > limiteFuturo) return [];
 
-  const cal = getCalendar_();
-  const eventos = cal.getEvents(dayStart, dayEnd);
-  const ocupados = eventos.map(function (ev) {
-    return { start: ev.getStartTime().getTime(), end: ev.getEndTime().getTime() };
-  });
+  const ocupados = [];
+  const calIds = CONFIG.CONFLICT_CALENDAR_IDS || ['primary'];
+  for (let c = 0; c < calIds.length; c++) {
+    try {
+      const cal = calIds[c] === 'primary'
+        ? CalendarApp.getDefaultCalendar()
+        : CalendarApp.getCalendarById(calIds[c]);
+      if (!cal) continue;
+      const eventos = cal.getEvents(dayStart, dayEnd);
+      for (let e = 0; e < eventos.length; e++) {
+        ocupados.push({
+          start: eventos[e].getStartTime().getTime(),
+          end: eventos[e].getEndTime().getTime()
+        });
+      }
+    } catch (_) {}
+  }
 
   const libres = [];
-  for (var t = 0; t < tramos.length; t++) {
-    var inicioTramo = parseLocalDateTime_(dateStr, tramos[t][0]);
-    var finTramo = parseLocalDateTime_(dateStr, tramos[t][1]);
-    var cursor = new Date(inicioTramo.getTime());
+  for (let t = 0; t < tramos.length; t++) {
+    const inicioTramo = parseLocalDateTime_(dateStr, tramos[t][0]);
+    const finTramo = parseLocalDateTime_(dateStr, tramos[t][1]);
+    let cursor = new Date(inicioTramo.getTime());
 
     while (cursor.getTime() + CONFIG.SLOT_MINUTES * 60000 <= finTramo.getTime()) {
-      var slotStart = cursor.getTime();
-      var slotEnd = slotStart + CONFIG.SLOT_MINUTES * 60000;
+      const slotStart = cursor.getTime();
+      const slotEnd = slotStart + CONFIG.SLOT_MINUTES * 60000;
 
       if (slotStart >= limiteAntelacion.getTime()) {
-        var solapa = false;
-        for (var i = 0; i < ocupados.length; i++) {
+        let solapa = false;
+        for (let i = 0; i < ocupados.length; i++) {
           if (slotStart < ocupados[i].end && slotEnd > ocupados[i].start) {
             solapa = true;
             break;
@@ -263,11 +340,12 @@ function getAvailableSlotsForDate_(dateStr) {
 }
 
 /**
- * Crea o abre la hoja de cálculo CRM en Google Drive y añade la solicitud.
+ * Crea o abre la hoja de cálculo CRM en Google Drive, garantiza ambas pestañas
+ * ("Solicitudes" y "Configuración") y la comparte con las cuentas indicadas.
  */
-function appendToSheet_(item) {
+function ensureSpreadsheet_() {
   const props = PropertiesService.getScriptProperties();
-  let ssId = CONFIG.SPREADSHEET_ID || props.getProperty('DIPLOTECH_SHEET_ID') || '';
+  const ssId = CONFIG.SPREADSHEET_ID || props.getProperty('DIPLOTECH_SHEET_ID') || '';
   let ss = null;
 
   if (ssId) {
@@ -277,7 +355,7 @@ function appendToSheet_(item) {
     ss = SpreadsheetApp.create(CONFIG.SPREADSHEET_NAME);
     props.setProperty('DIPLOTECH_SHEET_ID', ss.getId());
     const sh = ss.getActiveSheet();
-    sh.setName('Solicitudes');
+    sh.setName(CONFIG.REQUESTS_SHEET_NAME);
     const headers = [
       'Código', 'Fecha registro', 'Tipo', 'Fecha cita/llamada', 'Hora',
       'Estado', 'Cliente', 'Teléfono', 'Email', 'Servicio exacto',
@@ -291,7 +369,72 @@ function appendToSheet_(item) {
       .setFontWeight('bold');
   }
 
-  const sh = ss.getSheets()[0];
+  let cfgSheet = ss.getSheetByName(CONFIG.CONFIG_SHEET_NAME);
+  if (!cfgSheet) {
+    cfgSheet = ss.insertSheet(CONFIG.CONFIG_SHEET_NAME);
+    const rows = [
+      ['Parámetro', 'Valor'],
+      ['Dirección exacta en Salobreña (solo se envía al confirmar cita presencial)', ''],
+      ['Enlace Google Maps del punto de entrega (opcional)', '']
+    ];
+    cfgSheet.getRange(1, 1, rows.length, 2).setValues(rows);
+    cfgSheet.setFrozenRows(1);
+    cfgSheet.getRange(1, 1, 1, 2)
+      .setBackground('#1F3320')
+      .setFontColor('#FFFFFF')
+      .setFontWeight('bold');
+    cfgSheet.setColumnWidth(1, 460);
+    cfgSheet.setColumnWidth(2, 420);
+  }
+
+  // Compartir CRM como Editor con la cuenta personal para gestionarlo desde ambas cuentas
+  const shareList = CONFIG.SHARE_SHEET_WITH || [];
+  for (let i = 0; i < shareList.length; i++) {
+    try { ss.addEditor(shareList[i]); } catch (_) {}
+  }
+
+  return ss;
+}
+
+/**
+ * Lee la dirección privada desde la pestaña "Configuración" (B2/B3),
+ * con respaldo seguro que jamás envía placeholders al cliente.
+ */
+function getExactAddressConfig_(ss, lang) {
+  let addr = '';
+  let mapsUrl = '';
+  try {
+    const cfgSheet = ss.getSheetByName(CONFIG.CONFIG_SHEET_NAME);
+    if (cfgSheet) {
+      addr = String(cfgSheet.getRange('B2').getValue() || '').trim();
+      mapsUrl = String(cfgSheet.getRange('B3').getValue() || '').trim();
+    }
+  } catch (_) {}
+
+  if (!addr && CONFIG.EXACT_ADDRESS && CONFIG.EXACT_ADDRESS.indexOf('[ESCRIBE') === -1) {
+    addr = CONFIG.EXACT_ADDRESS.trim();
+  }
+  if (!mapsUrl && CONFIG.MAPS_URL) {
+    mapsUrl = CONFIG.MAPS_URL.trim();
+  }
+
+  if (addr) {
+    return { hasExact: true, address: addr, mapsUrl: mapsUrl };
+  }
+  return {
+    hasExact: false,
+    address: lang === 'en'
+      ? 'Salobreña (18680, Granada) — For privacy, we will send you the exact street and number shortly by WhatsApp or email.'
+      : 'Salobreña (18680, Granada) — Por privacidad, te enviaremos la calle y número exactos por WhatsApp o correo en breve.',
+    mapsUrl: ''
+  };
+}
+
+/**
+ * Añade una nueva fila a la pestaña "Solicitudes" del CRM.
+ */
+function appendToSheet_(ss, item) {
+  const sh = ss.getSheetByName(CONFIG.REQUESTS_SHEET_NAME) || ss.getSheets()[0];
   const estadoInicial = item.modo === 'presencial'
     ? 'Cita presencial confirmada'
     : (item.modo === 'llamada' ? 'Llamada agendada' : 'Consulta por correo');
@@ -321,7 +464,8 @@ function appendToSheet_(item) {
 }
 
 /**
- * Envía email HTML con imagen DiploTech al cliente y aviso interno a hola@diplotech.es.
+ * Envía email HTML con imagen DiploTech al cliente desde hola@diplotech.es
+ * y aviso interno tanto a hola@diplotech.es como con copia a la cuenta personal.
  */
 function sendEmails_(d) {
   const esEn = d.lang === 'en';
@@ -338,16 +482,23 @@ function sendEmails_(d) {
     cabeceraCliente = esEn
       ? 'Your in-person drop-off appointment is confirmed.'
       : 'Tu cita previa de entrega en Salobreña ha quedado confirmada.';
-    const mapaLink = CONFIG.MAPS_URL
-      ? '<p style="margin:8px 0 0"><a href="' + CONFIG.MAPS_URL + '" style="color:#3A6F2E;font-weight:bold">Abrir ubicación en Google Maps →</a></p>'
+    const mapaLink = d.addrInfo.mapsUrl
+      ? '<p style="margin:8px 0 0"><a href="' + escapeHtml_(d.addrInfo.mapsUrl) + '" style="color:#3A6F2E;font-weight:bold">' +
+        (esEn ? 'Open location in Google Maps →' : 'Abrir ubicación en Google Maps →') + '</a></p>'
       : '';
     bloqueLugar =
       '<div style="background:#EAF3E3;border-left:4px solid #3A6F2E;padding:14px 16px;border-radius:8px;margin:16px 0">' +
-      '<strong style="color:#1F3320">' + (esEn ? 'Exact drop-off address in Salobreña:' : 'Dirección exacta de entrega en Salobreña:') + '</strong><br>' +
-      '<span style="color:#1A231A">' + escapeHtml_(CONFIG.EXACT_ADDRESS) + '</span>' +
+      '<strong style="color:#1F3320">' +
+      (d.addrInfo.hasExact
+        ? (esEn ? 'Exact drop-off address in Salobreña:' : 'Dirección exacta de entrega en Salobreña:')
+        : (esEn ? 'Drop-off location in Salobreña:' : 'Lugar de entrega en Salobreña:')) +
+      '</strong><br>' +
+      '<span style="color:#1A231A">' + escapeHtml_(d.addrInfo.address) + '</span>' +
       mapaLink +
       '<p style="margin:8px 0 0;font-size:13px;color:#5B6658">' +
-      (esEn ? 'Tip: if you are bringing a laptop, please bring its power charger too.' : 'Recuerda: si traes un ordenador portátil, incluye por favor su cargador.') +
+      (esEn
+        ? 'Tip: if you are bringing a laptop, please bring its power charger too.'
+        : 'Recuerda: si traes un ordenador portátil, incluye por favor su cargador.') +
       '</p></div>';
   } else if (d.modo === 'llamada') {
     asuntoCliente = esEn
@@ -390,16 +541,21 @@ function sendEmails_(d) {
       : '¿Necesitas cambiar o cancelar la hora? Responde a este mismo correo o escribe por WhatsApp / SMS al ' + CONFIG.BUSINESS_PHONE + '.') +
     '</p></div></div>';
 
-  GmailApp.sendEmail(d.email, asuntoCliente, cabeceraCliente, {
+  const clientEmailOpts = {
     htmlBody: htmlCliente,
     name: CONFIG.OWNER_NAME,
     replyTo: CONFIG.OWNER_EMAIL
-  });
+  };
 
-  // Aviso interno para Jesús con acceso rápido a WhatsApp del cliente y Google Sheets
+  MailApp.sendEmail(d.email, asuntoCliente, cabeceraCliente, clientEmailOpts);
+
+  // Aviso interno para Jesús (hola@diplotech.es + CC cuenta personal)
+  const ownerNotify = getNotifyEmail_();
   const telLimpio = (d.telefono || '').replace(/\D/g, '');
   const telWa = telLimpio.length === 9 ? '34' + telLimpio : telLimpio;
-  const waLink = telWa ? ('https://wa.me/' + telWa + '?text=' + encodeURIComponent('Hola ' + d.nombre + ', te escribo de DiploTech respecto a tu solicitud (' + d.codigo + ').')) : '';
+  const waLink = telWa
+    ? ('https://wa.me/' + telWa + '?text=' + encodeURIComponent('Hola ' + d.nombre + ', te escribo de DiploTech respecto a tu solicitud (' + d.codigo + ').'))
+    : '';
 
   const htmlOwner =
     '<div style="font-family:Arial,sans-serif;padding:20px;color:#1A231A">' +
@@ -418,12 +574,33 @@ function sendEmails_(d) {
     '<a href="' + d.sheetUrl + '" style="background:#1F3320;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none">Abrir hoja CRM en Google Sheets</a>' +
     '</p></div>';
 
-  GmailApp.sendEmail(
-    CONFIG.OWNER_EMAIL,
+  const ownerOpts = {
+    htmlBody: htmlOwner,
+    replyTo: d.email,
+    name: 'Agenda Web DiploTech'
+  };
+  if (CONFIG.SECONDARY_NOTIFY_EMAIL && CONFIG.SECONDARY_NOTIFY_EMAIL !== ownerNotify) {
+    ownerOpts.cc = CONFIG.SECONDARY_NOTIFY_EMAIL;
+  }
+
+  MailApp.sendEmail(
+    ownerNotify,
     '[DiploTech ' + d.modo.toUpperCase() + '] ' + d.servicioNombre + ' — ' + d.nombre,
     d.detalles,
-    { htmlBody: htmlOwner, replyTo: d.email, name: 'Agenda Web DiploTech' }
+    ownerOpts
   );
+}
+
+function getNotifyEmail_() {
+  try {
+    const eff = Session.getEffectiveUser().getEmail();
+    if (eff) return eff;
+  } catch (_) {}
+  try {
+    const act = Session.getActiveUser().getEmail();
+    if (act) return act;
+  } catch (_) {}
+  return CONFIG.OWNER_EMAIL;
 }
 
 function getCalendar_() {
@@ -433,9 +610,15 @@ function getCalendar_() {
 }
 
 function parseLocalDateTime_(dateStr, timeStr) {
-  const d = dateStr.split('-').map(Number);
-  const t = timeStr.split(':').map(Number);
-  return new Date(d[0], d[1] - 1, d[2], t[0], t[1], 0);
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const [hh, mm] = timeStr.split(':').map(Number);
+  const utcGuess = new Date(Date.UTC(y, m - 1, d, hh, mm, 0));
+  const tzStr = Utilities.formatDate(utcGuess, CONFIG.TIMEZONE, 'yyyy-MM-dd HH:mm');
+  const [ty, tm, td] = tzStr.split(' ')[0].split('-').map(Number);
+  const [thh, tmm] = tzStr.split(' ')[1].split(':').map(Number);
+  const shownAsUtc = Date.UTC(ty, tm - 1, td, thh, tmm, 0);
+  const offsetMs = shownAsUtc - utcGuess.getTime();
+  return new Date(utcGuess.getTime() - offsetMs);
 }
 
 function sanitize_(str, maxLen) {

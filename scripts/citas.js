@@ -1,14 +1,10 @@
 /**
- * DiploTech — Sistema de Citas y Consultas sincronizado con Google Workspace
- * Soporta español (es) e inglés (en), lectura de huecos libres L-S 08:00-20:00
- * desde Google Calendar y bifurcación estricta entre:
- *   1) Servicios básicos cerrados -> Cita presencial en Salobreña (envía dirección exacta al confirmar)
- *   2) Otras cosas / Sistemas a medida / Empresas -> Llamada telefónica o Correo electrónico
+ * DiploTech — Sistema de Citas y Consultas sincronizado en vivo con Google
+ * Backend Apps Script desplegado en hola@diplotech.es (unido al calendario
+ * personal jesuscastillalacal@gmail.com + hoja CRM compartida en Google Sheets).
  */
 (() => {
-  // Pega aquí la URL de tu aplicación web de Google Apps Script (termina en /exec)
-  // Ver guía paso a paso en: google-workspace/GUIA_CONFIGURACION.md
-  const APPS_SCRIPT_URL = '';
+  const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxvXVphobvcUQocqWjlgvoTOXc76aX70ER8bgD8UqFvVXAx3keZY_vle9byI3-Yrnhh/exec';
 
   const PHONE_WA = '34687407347';
   const EMAIL_DESTINO = 'hola@diplotech.es';
@@ -33,7 +29,7 @@
       okPresencialTitle: '¡Cita previa confirmada!',
       okLlamadaTitle: '¡Llamada telefónica agendada!',
       okCorreoTitle: '¡Consulta recibida correctamente!',
-      okPresencialBody: 'Hemos bloqueado tu hueco en el calendario y enviado un correo de confirmación con la dirección exacta de entrega en Salobreña.',
+      okPresencialBody: 'Hemos bloqueado tu hueco en el calendario y enviado un correo de confirmación con los detalles de entrega en Salobreña.',
       okLlamadaBody: 'Hemos reservado el hueco en la agenda. Te llamaré al teléfono indicado en la fecha y hora seleccionadas.',
       okCorreoBody: 'He recibido tu mensaje en hola@diplotech.es y te responderé lo antes posible.',
       fallbackTitle: 'Solicitud preparada para confirmar',
@@ -61,7 +57,7 @@
       okPresencialTitle: 'Appointment confirmed!',
       okLlamadaTitle: 'Phone call scheduled!',
       okCorreoTitle: 'Inquiry received!',
-      okPresencialBody: 'Your slot is booked in our calendar and a confirmation email with the exact Salobreña drop-off address is on its way.',
+      okPresencialBody: 'Your slot is booked in our calendar and a confirmation email with the Salobreña drop-off details is on its way.',
       okLlamadaBody: 'Your call is scheduled. I will phone you at the chosen date and time.',
       okCorreoBody: 'Your message has been sent to hola@diplotech.es and I will reply shortly.',
       fallbackTitle: 'Request ready to send',
@@ -130,7 +126,6 @@
   const btnSubmit = document.getElementById('btnEnviarCita');
   const cajaResultado = document.getElementById('citaResultado');
 
-  // Configurar rango de fechas (hoy .. +21 días)
   const hoy = new Date();
   const fmtDate = (d) => {
     const y = d.getFullYear();
@@ -138,7 +133,6 @@
     const day = String(d.getDate()).padStart(2, '0');
     return `${y}-${m}-${day}`;
   };
-  // Si hoy es domingo o ya pasaron las 18:00, proponer el siguiente día laborable L-S
   const fechaInicial = new Date(hoy);
   if (fechaInicial.getHours() >= 18) fechaInicial.setDate(fechaInicial.getDate() + 1);
   if (fechaInicial.getDay() === 0) fechaInicial.setDate(fechaInicial.getDate() + 1);
@@ -154,7 +148,7 @@
     const esOtro = srv && srv.value === 'otro';
     if (!esOtro) return 'presencial';
     const via = form.querySelector('input[name="via_otro"]:checked');
-    return via ? via.value : 'llamada'; // 'llamada' o 'correo'
+    return via ? via.value : 'llamada';
   }
 
   function generarSlotsLocales(dateStr) {
@@ -215,8 +209,7 @@
     }
 
     if (!APPS_SCRIPT_URL) {
-      const local = generarSlotsLocales(dateStr);
-      renderizarHoras(local.slots);
+      renderizarHoras(generarSlotsLocales(dateStr).slots);
       return;
     }
 
@@ -240,7 +233,7 @@
   }
 
   function actualizarFlujoFormulario() {
-    const modo = obtenerModoActual(); // 'presencial' | 'llamada' | 'correo'
+    const modo = obtenerModoActual();
     const esOtro = form.querySelector('input[name="servicio"]:checked')?.value === 'otro';
 
     bloqueEquipo.hidden = esOtro;
@@ -277,7 +270,6 @@
   });
   inputFecha.addEventListener('change', cargarHorasDisponibles);
 
-  // Botones de tarjetas de servicio que preseleccionan exactamente el servicio en #cita
   document.querySelectorAll('[data-select-service]').forEach(btn => {
     btn.addEventListener('click', () => {
       const val = btn.dataset.selectService;
@@ -342,7 +334,7 @@
     });
   });
 
-  // ---------- 4. Envío a Google Workspace ----------
+  // ---------- 4. Envío a Google Apps Script ----------
   function construirEnlacesDirectos(payload, codigo) {
     const lineas = [
       `Hola Jesús, solicito ${payload.modo === 'presencial' ? 'cita previa en Salobreña' : (payload.modo === 'llamada' ? 'una llamada telefónica' : 'información por correo')} (${codigo}):`,
@@ -367,7 +359,6 @@
     cajaResultado.hidden = true;
     cajaResultado.classList.remove('cita-resultado--error');
 
-    // Anti-spam honeypot
     if (form.elements.empresa_web_hp?.value) return;
 
     if (!form.checkValidity()) {
@@ -393,7 +384,7 @@
 
     const payload = {
       lang: LANG,
-      modo, // 'presencial' | 'llamada' | 'correo'
+      modo,
       servicio_id: srvRadio.value,
       servicio_nombre: servicioNombre,
       equipo: modo === 'presencial' ? equipoVal : 'Consulta',
@@ -407,7 +398,6 @@
 
     const codigoLocal = `DT-${inputFecha.value.replace(/-/g, '')}-${(horaElegida || 'MAIL').replace(':', '')}`;
 
-    // Si aún no se ha pegado la URL del Web App de Google Apps Script, ofrecer envío inmediato asistido
     if (!APPS_SCRIPT_URL) {
       const links = construirEnlacesDirectos(payload, codigoLocal);
       cajaResultado.innerHTML = `
@@ -429,7 +419,6 @@
     btnSubmit.textContent = I18N.sending;
 
     try {
-      // text/plain evita el preflight OPTIONS de CORS en Google Apps Script Web Apps
       const res = await fetch(APPS_SCRIPT_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
