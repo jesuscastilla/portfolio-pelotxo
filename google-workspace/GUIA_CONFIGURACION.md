@@ -9,7 +9,8 @@ Tu sistema de citas de **`diplotech.es`** ya está **desplegado, conectado y ope
 - **Correo `hola@diplotech.es` (Piensa Solutions):**
   - `MX 10` → `mx.buzondecorreo.com` *(recibe todos los correos en tu buzón actual de Piensa Solutions sin cuotas extra)*.
   - `SPF` → `v=spf1 include:_spf.buzondecorreo.com include:_spf.google.com ~all` *(autoriza tanto tus envíos desde Piensa como las confirmaciones automáticas de citas enviadas desde Google Apps Script)*.
-  - **Importante:** Solo cambies `MX` a `smtp.google.com` si en el futuro contratas un plan de pago de Google Workspace para el dominio `diplotech.es`.
+  - `DMARC` (`_dmarc.diplotech.es`) → **`v=DMARC1; p=none; rua=mailto:hola@diplotech.es; adkim=r; aspf=r; pct=100`** *(recomendado mientras se use `MailApp` en la cuenta gratuita de Google: como `MailApp` envía desde `maestro.bounces.google.com` sin firma DKIM propia de `diplotech.es`, una política `p=quarantine` envía las confirmaciones de citas directamente a Spam).*
+  - **Importante:** Solo cambies `MX` a `smtp.google.com` si en el futuro contratas un plan de pago de Google Workspace para el dominio `diplotech.es` (donde también podrás activar DKIM nativo y volver a `p=quarantine`).
 - **Calendarios unidos bidireccionalmente:**
   - `jesuscastillalacal@gmail.com` (`Personal`) ↔ `hola@diplotech.es`.
   - Cualquier evento que apuntes en tu calendario personal **bloquea automáticamente** esos huecos en el formulario de `diplotech.es`.

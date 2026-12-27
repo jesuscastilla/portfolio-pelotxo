@@ -303,6 +303,11 @@ function getAvailableSlotsForDate_(dateStr) {
       if (!cal) continue;
       const eventos = cal.getEvents(dayStart, dayEnd);
       for (let e = 0; e < eventos.length; e++) {
+        try {
+          if (eventos[e].getTransparency() === CalendarApp.EventTransparency.TRANSPARENT) {
+            continue;
+          }
+        } catch (_) {}
         ocupados.push({
           start: eventos[e].getStartTime().getTime(),
           end: eventos[e].getEndTime().getTime()
