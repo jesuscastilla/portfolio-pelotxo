@@ -40,7 +40,6 @@ Tu sistema de citas de **`diplotech.es`** ya está **desplegado, conectado y ope
 | **Limpieza de virus y optimización** | **Desde 35 €** | Subir a **45–50 €** si requiere desinfección manual compleja o recuperación de cuentas. |
 | **Formateo + reinstalación limpia** | **Desde 40 €** *(sin datos)* / **55 €** *(con datos)* | Subir a **65–75 €** si hay más de 300 GB de copia de seguridad o configuración de muchos programas específicos. |
 | **Cambio de RAM, tarjeta de red, fuente…** | **Desde 25 €** *(+ pieza)* | **25 €** si es acceso directo (sobremesa/tapa inferior); **35–45 €** en portátiles sellados donde hay que levantar placa base. |
-| **Cambio a disco SSD + sistema/clonado** | **Desde 55 €** *(+ SSD)* | Subir a **65–70 €** si el disco mecánico antiguo tiene sectores defectuosos que ralentizan el clonado. |
 | **Limpieza física + pasta térmica** | **Desde 35 €** *(torre)* / **45 €** *(portátil)* | Subir a **55–60 €** en portátiles gaming con metal líquido o múltiples thermal pads. |
 
 ### B. Fórmula para encargos complejos (Sistemas avanzados / Hackintosh / NAS / Scripts / Webs)

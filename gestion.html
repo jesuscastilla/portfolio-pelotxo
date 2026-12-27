@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#F7F5EF">
+  <title>Gestión de Citas · DiploTech Taller</title>
+  <link rel="icon" href="assets/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="gestion-body">
+  <header class="cabecera">
+    <div class="contenedor cabecera__interior">
+      <a class="marca" href="index.html">
+        <img src="assets/logos/diplotech-64.png" srcset="assets/logos/diplotech-64.png 1x, assets/logos/diplotech-128.png 2x" width="36" height="36" alt="DiploTech" class="marca__logo logo-dt logo-dt--sm">
+        <span class="marca__texto">DiploTech <span class="gestion-submarca">· Panel Taller</span></span>
+      </a>
+      <nav class="menu" id="menu">
+        <a href="index.html">← Volver a la web</a>
+        <a href="index.html#cita">Formulario público</a>
+        <a href="contacto.html">Contacto</a>
+      </nav>
+      <button class="menu__boton" id="botonMenu" aria-label="Abrir menú" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main class="contenedor gestion-main">
+    <!-- VISTA 1: INICIO DE SESIÓN -->
+    <section id="vistaLogin" class="login-wrap" aria-labelledby="tituloLogin">
+      <div class="login-card">
+        <div class="login-card__head">
+          <span class="ceja">Área privada</span>
+          <h1 id="tituloLogin">Gestión de citas</h1>
+          <p>Accede para revisar, reprogramar, actualizar presupuestos o cancelar las solicitudes sincronizadas con Google Calendar y Google Sheets.</p>
+        </div>
+
+        <form id="formLogin" method="POST" novalidate>
+          <div class="campo">
+            <label for="loginUsuario">Usuario</label>
+            <input type="text" id="loginUsuario" name="username" autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="next" required placeholder="hola@diplotech.es">
+          </div>
+
+          <div class="campo">
+            <label for="loginClave">Contraseña</label>
+            <div class="clave-wrap">
+              <input type="password" id="loginClave" name="password" autocomplete="current-password" enterkeyhint="done" required>
+              <button type="button" id="btnToggleClave" class="clave-toggle" aria-pressed="false" aria-controls="loginClave">Mostrar</button>
+            </div>
+          </div>
+
+          <label class="campo-check login-recordar">
+            <input type="checkbox" id="loginRecordar">
+            <span>Mantener sesión abierta en este dispositivo (6 horas)</span>
+          </label>
+
+          <button type="submit" class="boton boton--verde login-submit" id="btnLogin">Iniciar sesión en el panel</button>
+
+          <div id="loginError" class="cita-resultado cita-resultado--error" role="alert" hidden></div>
+        </form>
+
+        <details class="faq-item login-ayuda">
+          <summary class="faq-pregunta">¿Olvidaste tu contraseña?</summary>
+          <div class="faq-respuesta">
+            <p>Por seguridad, las credenciales se verifican de forma cifrada (SHA-256 + salt) en Google Apps Script y no existen en el código público de la web.</p>
+            <p>Para restablecerla, abre tu hoja privada <strong>DiploTech — Gestión de Citas y Taller</strong> en Google Drive, ve a la pestaña <strong>Configuración</strong>, escribe una contraseña nueva en la celda <strong>B5</strong> e inicia sesión aquí: se cifrará y borrará automáticamente de la hoja.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- VISTA 2: PANEL DE GESTIÓN DE CITAS -->
+    <section id="vistaPanel" class="panel-admin" aria-label="Panel de gestión de citas" hidden>
+      <div class="panel-topbar">
+        <div>
+          <span class="ceja">DiploTech · Taller Salobreña</span>
+          <h1 class="panel-titulo">Agenda y solicitudes</h1>
+          <p class="panel-meta">Sesión iniciada como <strong id="usuarioActivo">—</strong></p>
+        </div>
+        <div class="panel-acciones">
+          <button type="button" class="boton boton--verde" id="btnNuevaCita">+ Nueva cita</button>
+          <button type="button" class="boton boton--suave" id="btnRefrescar">Actualizar</button>
+          <button type="button" class="boton boton--fantasma" id="btnAjustes">Ajustes y clave</button>
+          <a class="boton boton--fantasma" id="enlaceSheets" href="https://docs.google.com/spreadsheets/d/1uGCkxvRdSC4h0fWZiSYjsCAjI9pSYeSBrudUxEwPJvo/edit" target="_blank" rel="noopener">Google Sheets ↗</a>
+          <button type="button" class="boton boton--fantasma" id="btnSalir">Cerrar sesión</button>
+        </div>
+      </div>
+
+      <div id="panelAviso" class="panel-aviso" role="status" aria-live="polite" hidden></div>
+
+      <div class="kpi-grid" aria-label="Resumen de citas">
+        <article class="kpi-card">
+          <span class="kpi-card__label">Próximas / Hoy</span>
+          <strong class="kpi-card__num" id="kpiProximas">0</strong>
+          <span class="kpi-card__sub" id="kpiHoySub">0 para hoy</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-card__label">En taller / curso</span>
+          <strong class="kpi-card__num" id="kpiTaller">0</strong>
+          <span class="kpi-card__sub">En diagnóstico o reparación</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-card__label">Listos para recoger</span>
+          <strong class="kpi-card__num" id="kpiListos">0</strong>
+          <span class="kpi-card__sub">Pendientes de entrega</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-card__label">Total solicitudes</span>
+          <strong class="kpi-card__num" id="kpiTotal">0</strong>
+          <span class="kpi-card__sub">Registradas en CRM</span>
+        </article>
+      </div>
+
+      <div class="panel-controles">
+        <div class="filtros filtros-panel" role="group" aria-label="Filtrar solicitudes por estado">
+          <button type="button" class="filtro activo" data-estado-filtro="activas">Activas</button>
+          <button type="button" class="filtro" data-estado-filtro="hoy">Hoy</button>
+          <button type="button" class="filtro" data-estado-filtro="en_taller">En taller</button>
+          <button type="button" class="filtro" data-estado-filtro="listos">Listos</button>
+          <button type="button" class="filtro" data-estado-filtro="cerradas">Cerradas</button>
+          <button type="button" class="filtro" data-estado-filtro="canceladas">Canceladas</button>
+          <button type="button" class="filtro" data-estado-filtro="todas">Todas</button>
+        </div>
+        <div class="buscar-wrap">
+          <label for="buscarCitas" class="visually-hidden">Buscar citas</label>
+          <input type="search" id="buscarCitas" enterkeyhint="search" placeholder="Buscar por código DT-, cliente, teléfono, equipo o síntoma…">
+        </div>
+      </div>
+
+      <div tabindex="0" role="region" aria-labelledby="captionCitas" class="tabla-gestion-wrap">
+        <table class="tabla-gestion" id="tablaCitas">
+          <caption id="captionCitas" class="visually-hidden">Listado de citas y solicitudes de DiploTech</caption>
+          <thead>
+            <tr>
+              <th scope="col">Código / Fecha</th>
+              <th scope="col">Cliente y contacto</th>
+              <th scope="col">Servicio y equipo</th>
+              <th scope="col">Estado</th>
+              <th scope="col">Presupuesto</th>
+              <th scope="col">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyCitas">
+            <tr>
+              <td colspan="6" class="tabla-vacia">Cargando solicitudes…</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL 1: EDITAR / GESTIONAR CITA -->
+  <dialog id="dialogEditarCita" class="dt-dialog" aria-labelledby="tituloEditarCita">
+    <form id="formEditarCita" method="dialog" novalidate>
+      <div class="dt-dialog__head">
+        <div>
+          <span class="ceja">Ficha de solicitud</span>
+          <h2 id="tituloEditarCita">Gestionar cita</h2>
+        </div>
+        <button type="button" class="dt-dialog__cerrar" data-close-dialog="dialogEditarCita" aria-label="Cerrar ventana">×</button>
+      </div>
+
+      <div class="dt-dialog__resumen" id="editResumen"></div>
+
+      <div class="campos-fila">
+        <div class="campo">
+          <label for="editEstado">Estado</label>
+          <select id="editEstado" name="estado">
+            <option value="Cita presencial confirmada">Cita presencial confirmada</option>
+            <option value="Llamada agendada">Llamada agendada</option>
+            <option value="Consulta por correo">Consulta por correo</option>
+            <option value="En diagnóstico">En diagnóstico</option>
+            <option value="Presupuesto enviado">Presupuesto enviado</option>
+            <option value="En reparación">En reparación</option>
+            <option value="Listo para recoger">Listo para recoger</option>
+            <option value="Entregado / Cerrado">Entregado / Cerrado</option>
+            <option value="Cancelada">Cancelada</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="editPresupuesto">Presupuesto final (€)</label>
+          <input type="text" id="editPresupuesto" name="presupuesto" placeholder="Ej.: 45 €">
+        </div>
+      </div>
+
+      <div class="campos-fila" id="editBloqueFechaHora">
+        <div class="campo">
+          <label for="editFecha">Fecha</label>
+          <input type="date" id="editFecha" name="fecha">
+        </div>
+        <div class="campo">
+          <label for="editHora">Hora</label>
+          <select id="editHora" name="hora"></select>
+        </div>
+      </div>
+      <div class="slot-helper" id="editSlotHelper">
+        <button type="button" class="btn-copiar-mini" id="btnVerHuecosEdit">Ver huecos libres de esa fecha</button>
+        <span id="editHuecosInfo" class="slot-helper__info"></span>
+      </div>
+
+      <div class="campo" style="margin-top:14px">
+        <label for="editNotas">Notas internas del taller</label>
+        <textarea id="editNotas" name="notas" placeholder="Piezas pedidas, contraseña temporal del equipo, observaciones…"></textarea>
+      </div>
+
+      <label class="campo-check" style="margin:12px 0 18px">
+        <input type="checkbox" id="editNotificarCliente">
+        <span>Enviar correo de aviso al cliente con este cambio de estado / hora</span>
+      </label>
+
+      <div id="editError" class="cita-resultado cita-resultado--error" role="alert" hidden></div>
+
+      <div class="dt-dialog__foot">
+        <button type="button" class="boton boton--peligro" id="btnEliminarCita">Eliminar registro</button>
+        <div class="dt-dialog__foot-right">
+          <button type="button" class="boton boton--fantasma" id="btnCancelarCita">Cancelar cita</button>
+          <button type="submit" class="boton boton--verde" id="btnGuardarCita">Guardar cambios</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- MODAL 2: NUEVA CITA MANUAL -->
+  <dialog id="dialogNuevaCita" class="dt-dialog" aria-labelledby="tituloNuevaCita">
+    <form id="formNuevaCita" method="dialog" novalidate>
+      <div class="dt-dialog__head">
+        <div>
+          <span class="ceja">Alta rápida</span>
+          <h2 id="tituloNuevaCita">Nueva cita o consulta</h2>
+        </div>
+        <button type="button" class="dt-dialog__cerrar" data-close-dialog="dialogNuevaCita" aria-label="Cerrar ventana">×</button>
+      </div>
+
+      <div class="campos-fila">
+        <div class="campo">
+          <label for="newModo">Modalidad</label>
+          <select id="newModo" name="modo">
+            <option value="presencial">Presencial (Taller Salobreña)</option>
+            <option value="llamada">Llamada telefónica</option>
+            <option value="correo">Consulta por correo</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="newServicio">Servicio</label>
+          <select id="newServicio" name="servicio_id">
+            <option value="virus">Limpieza de virus, malware y puesta a punto</option>
+            <option value="formateo">Formateo con reinstalación completa (Windows / Linux)</option>
+            <option value="componentes">Cambio de RAM, tarjeta de red u otro componente</option>
+            <option value="limpieza_fisica">Limpieza física interna y cambio de pasta térmica</option>
+            <option value="diagnostico">Diagnóstico de avería</option>
+            <option value="otro">Otras cosas: sistemas a medida, Web / App / Nube</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="campos-fila" id="newBloqueAgenda">
+        <div class="campo">
+          <label for="newFecha">Fecha</label>
+          <input type="date" id="newFecha" name="fecha">
+        </div>
+        <div class="campo">
+          <label for="newHora">Hora (tramos libres)</label>
+          <select id="newHora" name="hora"></select>
+        </div>
+      </div>
+
+      <div class="campos-fila">
+        <div class="campo">
+          <label for="newEquipo">Equipo</label>
+          <select id="newEquipo" name="equipo">
+            <option value="Portátil">Portátil</option>
+            <option value="Sobremesa (Torre)">Sobremesa (Torre)</option>
+            <option value="Todo-en-uno / Mini PC">Todo-en-uno / Mini PC</option>
+            <option value="Consulta">Consulta</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="newPresupuesto">Presupuesto inicial (€)</label>
+          <input type="text" id="newPresupuesto" name="presupuesto" placeholder="Opcional">
+        </div>
+      </div>
+
+      <div class="campo">
+        <label for="newNombre">Nombre del cliente <span class="req">*</span></label>
+        <input type="text" id="newNombre" name="nombre" required placeholder="Nombre y apellidos">
+      </div>
+
+      <div class="campos-fila">
+        <div class="campo">
+          <label for="newTelefono">Teléfono</label>
+          <input type="tel" id="newTelefono" name="telefono" placeholder="600 123 456">
+        </div>
+        <div class="campo">
+          <label for="newEmail">Correo electrónico</label>
+          <input type="email" id="newEmail" name="email" placeholder="cliente@correo.com">
+        </div>
+      </div>
+
+      <div class="campo">
+        <label for="newDetalles">Detalles / Síntomas</label>
+        <textarea id="newDetalles" name="detalles" placeholder="Qué le ocurre al equipo o qué necesita el cliente…"></textarea>
+      </div>
+
+      <div class="campo">
+        <label for="newNotas">Notas internas</label>
+        <input type="text" id="newNotas" name="notas" placeholder="Opcional">
+      </div>
+
+      <label class="campo-check" style="margin:12px 0 18px">
+        <input type="checkbox" id="newEnviarCorreo">
+        <span>Enviar correo de confirmación al cliente (solo si indicas email)</span>
+      </label>
+
+      <div id="newError" class="cita-resultado cita-resultado--error" role="alert" hidden></div>
+
+      <div class="dt-dialog__foot">
+        <span></span>
+        <div class="dt-dialog__foot-right">
+          <button type="button" class="boton boton--fantasma" data-close-dialog="dialogNuevaCita">Cancelar</button>
+          <button type="submit" class="boton boton--verde" id="btnCrearCita">Crear cita</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- MODAL 3: AJUSTES PRIVADOS Y CREDENCIALES -->
+  <dialog id="dialogAjustes" class="dt-dialog" aria-labelledby="tituloAjustes">
+    <div class="dt-dialog__head">
+      <div>
+        <span class="ceja">Configuración privada</span>
+        <h2 id="tituloAjustes">Ajustes y contraseña</h2>
+      </div>
+      <button type="button" class="dt-dialog__cerrar" data-close-dialog="dialogAjustes" aria-label="Cerrar ventana">×</button>
+    </div>
+
+    <form id="formAjustesDir" method="dialog" novalidate class="ajustes-bloque">
+      <h3>Dirección privada de entrega en Salobreña</h3>
+      <p class="ajustes-desc">Se guarda en la pestaña privada <code>Configuración</code> de tu Google Sheet y solo se envía al cliente cuando se confirma una cita presencial.</p>
+      <div class="campo">
+        <label for="cfgDireccion">Dirección exacta (celda B2)</label>
+        <input type="text" id="cfgDireccion" name="exactAddress" placeholder="Calle, número, piso, 18680 Salobreña (Granada)">
+      </div>
+      <div class="campo">
+        <label for="cfgMaps">Enlace de Google Maps (celda B3, opcional)</label>
+        <input type="url" id="cfgMaps" name="mapsUrl" placeholder="https://maps.app.goo.gl/...">
+      </div>
+      <button type="submit" class="boton boton--suave" id="btnGuardarDir">Guardar dirección</button>
+      <div id="msgAjustesDir" class="marca-feedback" role="status" aria-live="polite"></div>
+    </form>
+
+    <hr class="ajustes-sep">
+
+    <form id="formAjustesClave" method="dialog" novalidate class="ajustes-bloque">
+      <h3>Cambiar usuario y contraseña del panel</h3>
+      <p class="ajustes-desc">Se almacenan cifrados (SHA-256 con salt único) dentro de Google Apps Script. Nunca se publican en GitHub.</p>
+      <div class="campo">
+        <label for="cfgCurrentPass">Contraseña actual <span class="req">*</span></label>
+        <input type="password" id="cfgCurrentPass" name="currentPassword" autocomplete="current-password" required>
+      </div>
+      <div class="campos-fila">
+        <div class="campo">
+          <label for="cfgNewUser">Usuario <span class="req">*</span></label>
+          <input type="text" id="cfgNewUser" name="newUsername" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+        </div>
+        <div class="campo">
+          <label for="cfgNewPass">Nueva contraseña (mín. 8 caracteres) <span class="req">*</span></label>
+          <input type="password" id="cfgNewPass" name="newPassword" autocomplete="new-password" minlength="8" required>
+        </div>
+      </div>
+      <button type="submit" class="boton boton--verde" id="btnGuardarClave">Actualizar credenciales</button>
+      <div id="msgAjustesClave" class="marca-feedback" role="status" aria-live="polite"></div>
+    </form>
+  </dialog>
+
+  <footer class="pie">
+    <div class="contenedor">
+      <div class="pie__interior">
+        <div class="pie__marca">
+          <img src="assets/logos/diplotech-blanco-64.png" srcset="assets/logos/diplotech-blanco-64.png 1x, assets/logos/diplotech-blanco-128.png 2x" width="30" height="30" loading="lazy" alt="DiploTech">
+          <span>DiploTech · Panel Taller</span>
+        </div>
+        <nav class="pie__enlaces">
+          <a href="index.html">Web pública</a>
+          <a href="index.html#cita">Formulario de citas</a>
+          <a href="portfolio.html">Portfolio</a>
+          <a href="contacto.html">Contacto</a>
+        </nav>
+      </div>
+      <p class="pie__fin">© 2026 DiploTech · Jesús Castilla · Salobreña (Granada) · Tel. / WhatsApp: +34 687 407 347</p>
+    </div>
+  </footer>
+
+  <script>
+    const botonMenu = document.getElementById('botonMenu');
+    const menu = document.getElementById('menu');
+    function cerrarMenu() {
+      menu.classList.remove('abierto');
+      botonMenu.classList.remove('activo');
+      botonMenu.setAttribute('aria-expanded', 'false');
+    }
+    botonMenu.addEventListener('click', () => {
+      const abierto = menu.classList.toggle('abierto');
+      botonMenu.classList.toggle('activo', abierto);
+      botonMenu.setAttribute('aria-expanded', String(abierto));
+    });
+    menu.querySelectorAll('a').forEach(a => a.addEventListener('click', cerrarMenu));
+  </script>
+  <script src="scripts/gestion.js"></script>
+</body>
+</html>

@@ -42,7 +42,7 @@ Textos y parámetros listos para actualizar tu perfil en **[business.google.com]
 
 > DiploTech ofrece servicio técnico informático con cita previa en Salobreña (Costa Tropical, Granada) y desarrollo de soluciones digitales a medida para autónomos, asociaciones y empresas.
 >
-> Para particulares: limpieza profunda de virus y malware, formateo con reinstalación completa de Windows o Linux, copia de seguridad de datos, aceleración de ordenadores lentos con discos SSD, ampliación de memoria RAM, cambio de tarjetas de red Wi-Fi y limpieza interna con renovación de pasta térmica. Precios claros y diagnóstico honesto.
+> Para particulares: limpieza profunda de virus y malware, formateo con reinstalación completa de Windows o Linux, copia de seguridad de datos, ampliación de memoria RAM, cambio de tarjetas de red Wi-Fi y limpieza interna con renovación de pasta térmica. Precios claros y diagnóstico honesto.
 >
 > Para negocios: diseño de páginas web rápidas, aplicaciones móviles (Android e iOS) y servidores de nube privada (Nextcloud / NAS) sin cuotas mensuales por usuario.
 
@@ -58,11 +58,9 @@ Dentro de **Editar servicios**, añade estos servicios bajo *Servicio de reparac
    `Instalación limpia de sistema operativo, drivers oficiales y programas básicos. Opción con copia de seguridad de tus archivos personales desde 55 €.`
 3. **Cambio de memoria RAM, tarjetas de red y componentes** — *Desde 25 €*
    `Mano de obra de instalación y comprobación de memoria RAM, tarjetas Wi-Fi/Bluetooth/Ethernet, fuentes de alimentación o ventiladores (piezas aparte).`
-4. **Cambio a disco SSD para acelerar ordenador lento** — *Desde 55 €*
-   `Montaje de disco SSD de alta velocidad con instalación limpia o clonado completo de tu sistema actual (SSD aparte).`
-5. **Limpieza física interna y cambio de pasta térmica** — *Desde 35 €*
+4. **Limpieza física interna y cambio de pasta térmica** — *Desde 35 €*
    `Limpieza de polvo en ventiladores y disipadores y aplicación de pasta térmica nueva (sobremesa desde 35 €, portátil desde 45 €).`
-6. **Diagnóstico de averías informáticas** — *15 €*
+5. **Diagnóstico de averías informáticas** — *15 €*
    `Revisión completa y presupuesto sin sorpresas. Los 15 € se descuentan al 100 % si realizas la reparación.`
-7. **Sistemas avanzados, páginas web, apps y nube privada** — *Presupuesto personalizado*
+6. **Sistemas avanzados, páginas web, apps y nube privada** — *Presupuesto personalizado*
    `Estaciones de trabajo a medida, servidores NAS/Nextcloud sin cuotas por usuario, páginas web rápidas y aplicaciones móviles.`

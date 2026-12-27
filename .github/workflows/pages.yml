@@ -26,8 +26,8 @@ jobs:
       - name: Prepare static site
         run: |
           mkdir -p _site _site/scripts
-          cp index.html index-en.html portfolio.html portfolio-en.html marca.html contacto.html contacto-en.html curriculum.html curriculum-en.html curriculum.css curriculum.pdf styles.css google04c6afc95106a812.html robots.txt sitemap.xml 404.html aviso-legal.html privacidad.html firma.html firma.txt _site/
-          cp scripts/citas.js _site/scripts/
+          cp index.html index-en.html portfolio.html portfolio-en.html marca.html gestion.html contacto.html contacto-en.html curriculum.html curriculum-en.html curriculum.css curriculum.pdf styles.css google04c6afc95106a812.html robots.txt sitemap.xml 404.html aviso-legal.html privacidad.html firma.html firma.txt _site/
+          cp scripts/citas.js scripts/gestion.js _site/scripts/
           cp -r assets _site/
           if [ -f CNAME ]; then cp CNAME _site/; fi
 

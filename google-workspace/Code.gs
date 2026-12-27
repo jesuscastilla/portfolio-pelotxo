@@ -63,11 +63,16 @@ const TARIFAS_BASE = {
   virus: 'Desde 35 €',
   formateo: 'Desde 40 € (55 € con copia)',
   componentes: 'Desde 25 € + pieza',
-  ssd: 'Desde 55 € + SSD',
   limpieza_fisica: 'Desde 35 € (45 € portátil)',
   diagnostico: '15 € (descontables si repara)',
   otro: 'Bajo presupuesto previo'
 };
+
+const ADMIN_SESSION_TTL_SEC = 21600; // 6 horas
+const ADMIN_MAX_LOGIN_FAILS = 6;
+const ADMIN_LOCKOUT_TTL_SEC = 900; // 15 minutos
+const ADMIN_PASS_PLACEHOLDER = '[CIFRADA EN APPS SCRIPT — escribe otra aquí solo si quieres restablecerla]';
+const ADMIN_PASS_UPDATED_NOTE = '[CIFRADA EN APPS SCRIPT — actualizada desde el panel web]';
 
 /**
  * Ejecútala UNA vez en Apps Script (como hola@diplotech.es) para autorizar
@@ -136,6 +141,9 @@ function doPost(e) {
     }
 
     const data = JSON.parse(e.postData.contents);
+    if (data && String(data.action || '').indexOf('admin_') === 0) {
+      return jsonResponse(handleAdminAction_(data));
+    }
     const modo = String(data.modo || 'presencial').trim(); // 'presencial' | 'llamada' | 'correo'
     const lang = data.lang === 'en' ? 'en' : 'es';
     const servicioId = String(data.servicio_id || '').trim();
@@ -380,7 +388,9 @@ function ensureSpreadsheet_() {
     const rows = [
       ['Parámetro', 'Valor'],
       ['Dirección exacta en Salobreña (solo se envía al confirmar cita presencial)', ''],
-      ['Enlace Google Maps del punto de entrega (opcional)', '']
+      ['Enlace Google Maps del punto de entrega (opcional)', ''],
+      ['Usuario del panel web (diplotech.es/gestion.html)', CONFIG.OWNER_EMAIL],
+      ['Nueva contraseña del panel web (escríbela aquí para crearla o restablecerla; se cifra y borra sola)', '']
     ];
     cfgSheet.getRange(1, 1, rows.length, 2).setValues(rows);
     cfgSheet.setFrozenRows(1);
@@ -390,6 +400,13 @@ function ensureSpreadsheet_() {
       .setFontWeight('bold');
     cfgSheet.setColumnWidth(1, 460);
     cfgSheet.setColumnWidth(2, 420);
+  } else if (cfgSheet.getLastRow() < 5) {
+    const row4Val = cfgSheet.getRange('B4').getValue();
+    const row5Val = cfgSheet.getRange('B5').getValue();
+    cfgSheet.getRange('A4:B5').setValues([
+      ['Usuario del panel web (diplotech.es/gestion.html)', row4Val || CONFIG.OWNER_EMAIL],
+      ['Nueva contraseña del panel web (escríbela aquí para crearla o restablecerla; se cifra y borra sola)', row5Val || '']
+    ]);
   }
 
   // Compartir CRM como Editor con la cuenta personal para gestionarlo desde ambas cuentas
@@ -642,4 +659,571 @@ function jsonResponse(obj) {
   return ContentService
     .createTextOutput(JSON.stringify(obj))
     .setMimeType(ContentService.MimeType.JSON);
+}
+
+/* ============================================================================
+ * PANEL PRIVADO DE GESTIÓN DE CITAS (diplotech.es/gestion.html)
+ * Sin contraseñas en código fuente: se cifran con SHA-256 + salt en
+ * ScriptProperties y se inicializan/restablecen desde Configuración!B4:B5.
+ * ============================================================================ */
+
+function sha256Hex_(input) {
+  const bytes = Utilities.computeDigest(
+    Utilities.DigestAlgorithm.SHA_256,
+    String(input || ''),
+    Utilities.Charset.UTF_8
+  );
+  let out = '';
+  for (let i = 0; i < bytes.length; i++) {
+    const v = bytes[i] < 0 ? bytes[i] + 256 : bytes[i];
+    out += (v < 16 ? '0' : '') + v.toString(16);
+  }
+  return out;
+}
+
+function timingSafeEqual_(a, b) {
+  const sa = String(a || '');
+  const sb = String(b || '');
+  if (sa.length !== sb.length) return false;
+  let diff = 0;
+  for (let i = 0; i < sa.length; i++) {
+    diff |= sa.charCodeAt(i) ^ sb.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
+function syncAdminCredentialsFromSheet_(ss) {
+  const props = PropertiesService.getScriptProperties();
+  const cfgSheet = ss.getSheetByName(CONFIG.CONFIG_SHEET_NAME);
+  if (!cfgSheet) return;
+
+  const userCell = String(cfgSheet.getRange('B4').getValue() || '').trim();
+  const passCell = String(cfgSheet.getRange('B5').getValue() || '');
+
+  if (userCell) {
+    props.setProperty('ADMIN_USER', userCell.toLowerCase());
+  } else if (!props.getProperty('ADMIN_USER')) {
+    props.setProperty('ADMIN_USER', CONFIG.OWNER_EMAIL.toLowerCase());
+  }
+
+  const trimmedPass = passCell.trim();
+  if (trimmedPass && trimmedPass.indexOf('[CIFRADA') !== 0) {
+    const salt = Utilities.getUuid();
+    const hash = sha256Hex_(salt + ':' + trimmedPass);
+    props.setProperty('ADMIN_SALT', salt);
+    props.setProperty('ADMIN_HASH', hash);
+    cfgSheet.getRange('B5').setValue(ADMIN_PASS_PLACEHOLDER);
+    SpreadsheetApp.flush();
+  }
+}
+
+function requireAdminSession_(token) {
+  const tok = String(token || '').trim();
+  if (!tok) {
+    const err = new Error('Sesión no iniciada o caducada.');
+    err.code = 'AUTH_REQUIRED';
+    throw err;
+  }
+  const cache = CacheService.getScriptCache();
+  const key = 'dt_sess_' + sha256Hex_(tok);
+  const raw = cache.get(key);
+  if (!raw) {
+    const err = new Error('Tu sesión ha caducado. Vuelve a iniciar sesión.');
+    err.code = 'AUTH_REQUIRED';
+    throw err;
+  }
+  cache.put(key, raw, ADMIN_SESSION_TTL_SEC);
+  return JSON.parse(raw);
+}
+
+function handleAdminAction_(data) {
+  const action = String(data.action || '');
+  try {
+    if (action === 'admin_login') return adminLogin_(data);
+    if (action === 'admin_logout') return adminLogout_(data);
+
+    const session = requireAdminSession_(data.token);
+    if (action === 'admin_list') return adminList_(session);
+    if (action === 'admin_update') return adminUpdate_(data);
+    if (action === 'admin_delete') return adminDelete_(data);
+    if (action === 'admin_create') return adminCreate_(data);
+    if (action === 'admin_save_settings') return adminSaveSettings_(data);
+    if (action === 'admin_change_credentials') return adminChangeCredentials_(data);
+    return { ok: false, error: 'Acción de administración desconocida.' };
+  } catch (err) {
+    if (err && err.code === 'AUTH_REQUIRED') {
+      return { ok: false, authRequired: true, error: err.message };
+    }
+    return { ok: false, error: String(err.message || err) };
+  }
+}
+
+function adminLogin_(data) {
+  const cache = CacheService.getScriptCache();
+  const failKey = 'dt_login_fails';
+  const fails = parseInt(cache.get(failKey) || '0', 10);
+  if (fails >= ADMIN_MAX_LOGIN_FAILS) {
+    return {
+      ok: false,
+      error: 'Demasiados intentos fallidos. Espera 15 minutos o restablece la clave desde la hoja privada Configuración.'
+    };
+  }
+
+  const ss = ensureSpreadsheet_();
+  syncAdminCredentialsFromSheet_(ss);
+
+  const props = PropertiesService.getScriptProperties();
+  const savedUser = (props.getProperty('ADMIN_USER') || CONFIG.OWNER_EMAIL).toLowerCase();
+  const savedSalt = props.getProperty('ADMIN_SALT') || '';
+  const savedHash = props.getProperty('ADMIN_HASH') || '';
+
+  if (!savedHash || !savedSalt) {
+    return {
+      ok: false,
+      error: 'Panel pendiente de contraseña inicial: escribe una clave en la celda B5 de la pestaña Configuración de tu Google Sheet.'
+    };
+  }
+
+  const username = String(data.username || '').trim().toLowerCase();
+  const password = String(data.password || '').trim();
+  const candidateHash = sha256Hex_(savedSalt + ':' + password);
+
+  if (username !== savedUser || !timingSafeEqual_(candidateHash, savedHash)) {
+    cache.put(failKey, String(fails + 1), ADMIN_LOCKOUT_TTL_SEC);
+    return { ok: false, error: 'Usuario o contraseña incorrectos.' };
+  }
+
+  cache.remove(failKey);
+  const token = Utilities.getUuid() + '-' + Utilities.getUuid();
+  cache.put('dt_sess_' + sha256Hex_(token), JSON.stringify({ user: savedUser }), ADMIN_SESSION_TTL_SEC);
+  return { ok: true, token: token, user: savedUser };
+}
+
+function adminLogout_(data) {
+  const tok = String(data.token || '').trim();
+  if (tok) {
+    CacheService.getScriptCache().remove('dt_sess_' + sha256Hex_(tok));
+  }
+  return { ok: true };
+}
+
+function adminList_(session) {
+  const ss = ensureSpreadsheet_();
+  const sh = ss.getSheetByName(CONFIG.REQUESTS_SHEET_NAME) || ss.getSheets()[0];
+  const values = sh.getDataRange().getDisplayValues();
+  const items = [];
+
+  for (let i = 1; i < values.length; i++) {
+    const r = values[i];
+    if (!r[0]) continue;
+    items.push({
+      codigo: r[0] || '',
+      creado: r[1] || '',
+      tipo: r[2] || '',
+      fecha: r[3] || '',
+      hora: r[4] || '',
+      estado: r[5] || '',
+      nombre: r[6] || '',
+      telefono: r[7] || '',
+      email: r[8] || '',
+      servicio: r[9] || '',
+      equipo: r[10] || '',
+      tarifa: r[11] || '',
+      detalles: r[12] || '',
+      presupuesto: r[13] || '',
+      notas: r[14] || ''
+    });
+  }
+
+  const cfgSheet = ss.getSheetByName(CONFIG.CONFIG_SHEET_NAME);
+  const exactAddress = cfgSheet ? String(cfgSheet.getRange('B2').getValue() || '').trim() : '';
+  const mapsUrl = cfgSheet ? String(cfgSheet.getRange('B3').getValue() || '').trim() : '';
+
+  return {
+    ok: true,
+    user: session.user,
+    items: items.reverse(),
+    settings: {
+      exactAddress: exactAddress,
+      mapsUrl: mapsUrl,
+      sheetUrl: ss.getUrl()
+    }
+  };
+}
+
+function findBookingRow_(sh, codigo) {
+  const target = String(codigo || '').trim();
+  if (!target) return -1;
+  const colA = sh.getRange(1, 1, sh.getLastRow(), 1).getDisplayValues();
+  for (let i = 1; i < colA.length; i++) {
+    if (String(colA[i][0] || '').trim() === target) {
+      return i + 1;
+    }
+  }
+  return -1;
+}
+
+function findCalendarEventsForBooking_(codigo, dateCandidates, nombre) {
+  const cal = getCalendar_();
+  const found = [];
+  const seenIds = {};
+  const validDates = [];
+
+  for (let i = 0; i < dateCandidates.length; i++) {
+    const d = String(dateCandidates[i] || '').trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(d) && validDates.indexOf(d) === -1) {
+      validDates.push(d);
+    }
+  }
+
+  const windows = [];
+  if (validDates.length) {
+    for (let i = 0; i < validDates.length; i++) {
+      const start = new Date(parseLocalDateTime_(validDates[i], '00:00').getTime() - 86400000);
+      const end = new Date(parseLocalDateTime_(validDates[i], '23:59').getTime() + 86400000);
+      windows.push([start, end]);
+    }
+  } else {
+    const now = new Date();
+    windows.push([new Date(now.getTime() - 30 * 86400000), new Date(now.getTime() + 45 * 86400000)]);
+  }
+
+  for (let w = 0; w < windows.length; w++) {
+    const events = cal.getEvents(windows[w][0], windows[w][1]);
+    for (let e = 0; e < events.length; e++) {
+      const ev = events[e];
+      const id = ev.getId();
+      if (seenIds[id]) continue;
+      const desc = ev.getDescription() || '';
+      const title = ev.getTitle() || '';
+      if (desc.indexOf('Código: ' + codigo) !== -1 || (nombre && title.indexOf(nombre) !== -1 && desc.indexOf(codigo) !== -1)) {
+        seenIds[id] = true;
+        found.push(ev);
+      }
+    }
+  }
+  return found;
+}
+
+function syncCalendarEventForBooking_(info) {
+  const cal = getCalendar_();
+  const events = findCalendarEventsForBooking_(info.codigo, [info.oldFecha, info.newFecha], info.nombre);
+
+  if (info.estado === 'Cancelada') {
+    for (let i = 0; i < events.length; i++) {
+      events[i].deleteEvent();
+    }
+    return;
+  }
+
+  if (info.tipo === 'Correo electrónico') return;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(info.newFecha) || !/^\d{2}:\d{2}$/.test(info.newHora)) return;
+
+  const inicio = parseLocalDateTime_(info.newFecha, info.newHora);
+  const fin = new Date(inicio.getTime() + CONFIG.SLOT_MINUTES * 60 * 1000);
+
+  if (events.length) {
+    events[0].setTime(inicio, fin);
+    for (let i = 1; i < events.length; i++) {
+      events[i].deleteEvent();
+    }
+    return;
+  }
+
+  const esPresencial = info.tipo.indexOf('Presencial') !== -1;
+  const titulo = esPresencial
+    ? '[Cita Taller] ' + info.servicio + ' — ' + info.nombre + ' (' + info.telefono + ')'
+    : '[Llamada DiploTech] ' + info.servicio + ' — Llamar a ' + info.nombre + ' (' + info.telefono + ')';
+  const desc = [
+    'Código: ' + info.codigo,
+    'Modalidad: ' + info.tipo,
+    'Servicio: ' + info.servicio,
+    esPresencial ? ('Equipo: ' + info.equipo) : null,
+    'Cliente: ' + info.nombre,
+    'Teléfono: ' + info.telefono,
+    'Email: ' + info.email,
+    '',
+    'Detalles del cliente:',
+    info.detalles
+  ].filter(Boolean).join('\n');
+
+  const opts = { description: desc };
+  if (esPresencial && info.addrInfo) {
+    opts.location = info.addrInfo.hasExact ? info.addrInfo.address : 'Salobreña (Granada)';
+  }
+  cal.createEvent(titulo, inicio, fin, opts);
+}
+
+function sendStatusUpdateEmail_(d) {
+  if (!d.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) return;
+  const esPresencial = d.tipo.indexOf('Presencial') !== -1;
+  const asunto = 'Actualización de tu cita (' + d.codigo + ') — ' + d.estado + ' · DiploTech';
+  const fechaLine = (d.tipo !== 'Correo electrónico' && d.fecha && d.fecha !== '—')
+    ? '<tr><td style="padding:6px 0;color:#5B6658">Fecha y hora:</td><td style="padding:6px 0;font-weight:bold">' + escapeHtml_(d.fecha + ' · ' + d.hora) + '</td></tr>'
+    : '';
+  const presupLine = d.presupuesto
+    ? '<tr><td style="padding:6px 0;color:#5B6658">Presupuesto:</td><td style="padding:6px 0;font-weight:bold">' + escapeHtml_(d.presupuesto) + '</td></tr>'
+    : '';
+  const bloqueLugar = (esPresencial && d.estado !== 'Cancelada' && d.addrInfo)
+    ? '<div style="background:#EAF3E3;border-left:4px solid #3A6F2E;padding:12px 16px;border-radius:8px;margin:14px 0">' +
+      '<strong style="color:#1F3320">Dirección de entrega en Salobreña:</strong><br>' +
+      '<span>' + escapeHtml_(d.addrInfo.address) + '</span>' +
+      (d.addrInfo.mapsUrl ? '<br><a href="' + escapeHtml_(d.addrInfo.mapsUrl) + '" style="color:#3A6F2E;font-weight:bold">Abrir en Google Maps →</a>' : '') +
+      '</div>'
+    : '';
+  const html =
+    '<div style="font-family:Arial,Helvetica,sans-serif;background:#F7F5EF;padding:28px;color:#1A231A">' +
+    '<div style="max-width:560px;margin:0 auto;background:#FFFFFF;border:1px solid #E4DFD0;border-radius:16px;padding:28px">' +
+    '<div style="display:flex;align-items:center;gap:12px;margin-bottom:18px">' +
+    '<img src="https://diplotech.es/assets/logos/diplotech-128.png" width="38" height="52" alt="DiploTech" style="display:block">' +
+    '<strong style="font-size:20px;color:#1A231A">DiploTech</strong></div>' +
+    '<h2 style="margin:0 0 10px;color:#1F3320">Hola, ' + escapeHtml_(d.nombre) + '</h2>' +
+    '<p style="margin:0 0 12px;color:#5B6658;line-height:1.5">Te informamos de una actualización en tu solicitud <strong>' + escapeHtml_(d.codigo) + '</strong>:</p>' +
+    '<table style="width:100%;border-collapse:collapse;font-size:14px;margin:12px 0">' +
+    '<tr><td style="padding:6px 0;color:#5B6658">Estado actual:</td><td style="padding:6px 0;font-weight:bold;color:#3A6F2E">' + escapeHtml_(d.estado) + '</td></tr>' +
+    '<tr><td style="padding:6px 0;color:#5B6658">Servicio:</td><td style="padding:6px 0">' + escapeHtml_(d.servicio) + '</td></tr>' +
+    fechaLine + presupLine +
+    '</table>' + bloqueLugar +
+    '<p style="font-size:13px;color:#5B6658;border-top:1px solid #E4DFD0;padding-top:14px;margin-top:18px">' +
+    'Cualquier duda, responde a este correo o escribe por WhatsApp / SMS al ' + CONFIG.BUSINESS_PHONE + '.</p></div></div>';
+
+  MailApp.sendEmail(d.email, asunto, 'Estado actual de tu solicitud ' + d.codigo + ': ' + d.estado, {
+    htmlBody: html,
+    name: CONFIG.OWNER_NAME,
+    replyTo: CONFIG.OWNER_EMAIL
+  });
+}
+
+function adminUpdate_(data) {
+  const ss = ensureSpreadsheet_();
+  const sh = ss.getSheetByName(CONFIG.REQUESTS_SHEET_NAME) || ss.getSheets()[0];
+  const rowNum = findBookingRow_(sh, data.codigo);
+  if (rowNum === -1) {
+    return { ok: false, error: 'No se encontró la solicitud con código ' + sanitize_(data.codigo, 40) + '.' };
+  }
+
+  const row = sh.getRange(rowNum, 1, 1, 15).getDisplayValues()[0];
+  const codigo = row[0];
+  const tipo = row[2];
+  const oldFecha = row[3];
+  const oldHora = row[4];
+  const nombre = row[6];
+  const telefono = row[7];
+  const email = row[8];
+  const servicio = row[9];
+  const equipo = row[10];
+  const detalles = row[12];
+
+  const newFecha = sanitize_(data.fecha !== undefined ? data.fecha : oldFecha, 20) || '—';
+  const newHora = sanitize_(data.hora !== undefined ? data.hora : oldHora, 10) || '—';
+  const newEstado = sanitize_(data.estado !== undefined ? data.estado : row[5], 60);
+  const newPresupuesto = sanitize_(data.presupuesto !== undefined ? data.presupuesto : row[13], 40);
+  const newNotas = sanitize_(data.notas !== undefined ? data.notas : row[14], 1500);
+
+  sh.getRange(rowNum, 4, 1, 2).setNumberFormat('@');
+  sh.getRange(rowNum, 4).setValue(newFecha);
+  sh.getRange(rowNum, 5).setValue(newHora);
+  sh.getRange(rowNum, 6).setValue(newEstado);
+  sh.getRange(rowNum, 14).setValue(newPresupuesto);
+  sh.getRange(rowNum, 15).setValue(newNotas);
+
+  const addrInfo = getExactAddressConfig_(ss, 'es');
+  syncCalendarEventForBooking_({
+    codigo: codigo,
+    tipo: tipo,
+    oldFecha: oldFecha,
+    newFecha: newFecha,
+    newHora: newHora,
+    estado: newEstado,
+    servicio: servicio,
+    equipo: equipo,
+    nombre: nombre,
+    telefono: telefono,
+    email: email,
+    detalles: detalles,
+    addrInfo: addrInfo
+  });
+
+  if (data.notifyClient === true) {
+    sendStatusUpdateEmail_({
+      codigo: codigo,
+      tipo: tipo,
+      fecha: newFecha,
+      hora: newHora,
+      estado: newEstado,
+      servicio: servicio,
+      nombre: nombre,
+      email: email,
+      presupuesto: newPresupuesto,
+      addrInfo: addrInfo
+    });
+  }
+
+  return { ok: true };
+}
+
+function adminDelete_(data) {
+  const ss = ensureSpreadsheet_();
+  const sh = ss.getSheetByName(CONFIG.REQUESTS_SHEET_NAME) || ss.getSheets()[0];
+  const rowNum = findBookingRow_(sh, data.codigo);
+  if (rowNum === -1) {
+    return { ok: false, error: 'No se encontró la solicitud para eliminar.' };
+  }
+
+  const row = sh.getRange(rowNum, 1, 1, 15).getDisplayValues()[0];
+  const events = findCalendarEventsForBooking_(row[0], [row[3]], row[6]);
+  for (let i = 0; i < events.length; i++) {
+    events[i].deleteEvent();
+  }
+  sh.deleteRow(rowNum);
+  return { ok: true };
+}
+
+function adminCreate_(data) {
+  const modo = String(data.modo || 'presencial').trim();
+  const servicioId = String(data.servicio_id || 'diagnostico').trim();
+  const servicioNombre = sanitize_(data.servicio_nombre || servicioId, 140);
+  const equipo = sanitize_(data.equipo || (modo === 'presencial' ? 'Portátil' : 'Consulta'), 80);
+  const fecha = String(data.fecha || '').trim();
+  const hora = String(data.hora || '').trim();
+  const nombre = sanitize_(data.nombre || '', 100);
+  const telefono = sanitize_(data.telefono || '', 30);
+  const email = String(data.email || '').trim();
+  const detalles = sanitize_(data.detalles || 'Cita registrada manualmente desde el panel de taller.', 1500);
+  const estado = sanitize_(
+    data.estado || (modo === 'presencial' ? 'Cita presencial confirmada' : (modo === 'llamada' ? 'Llamada agendada' : 'Consulta por correo')),
+    60
+  );
+  const presupuesto = sanitize_(data.presupuesto || '', 40);
+  const notas = sanitize_(data.notas || '', 1500);
+
+  if (!nombre) {
+    return { ok: false, error: 'El nombre del cliente es obligatorio.' };
+  }
+  if (modo !== 'correo' && (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || !/^\d{2}:\d{2}$/.test(hora))) {
+    return { ok: false, error: 'Selecciona fecha y hora válidas.' };
+  }
+
+  const ahoraStr = Utilities.formatDate(new Date(), CONFIG.TIMEZONE, 'yyyyMMdd');
+  const sufijo = Math.floor(100 + Math.random() * 900);
+  const codigo = modo === 'correo'
+    ? 'DT-' + ahoraStr + '-M' + sufijo
+    : 'DT-' + fecha.replace(/-/g, '') + '-' + hora.replace(':', '');
+
+  const ss = ensureSpreadsheet_();
+  const addrInfo = getExactAddressConfig_(ss, 'es');
+  const tipoTexto = modo === 'presencial'
+    ? 'Presencial (Taller)'
+    : (modo === 'llamada' ? 'Llamada telefónica' : 'Correo electrónico');
+
+  if (modo === 'presencial' || modo === 'llamada') {
+    const cal = getCalendar_();
+    const inicio = parseLocalDateTime_(fecha, hora);
+    const fin = new Date(inicio.getTime() + CONFIG.SLOT_MINUTES * 60 * 1000);
+    const titulo = modo === 'presencial'
+      ? '[Cita Taller] ' + servicioNombre + ' — ' + nombre + (telefono ? ' (' + telefono + ')' : '')
+      : '[Llamada DiploTech] ' + servicioNombre + ' — Llamar a ' + nombre + (telefono ? ' (' + telefono + ')' : '');
+    const desc = [
+      'Código: ' + codigo,
+      'Modalidad: ' + tipoTexto,
+      'Servicio: ' + servicioNombre,
+      modo === 'presencial' ? ('Equipo: ' + equipo) : null,
+      'Cliente: ' + nombre,
+      'Teléfono: ' + (telefono || '—'),
+      'Email: ' + (email || '—'),
+      '',
+      'Detalles:',
+      detalles
+    ].filter(Boolean).join('\n');
+    const opts = { description: desc };
+    if (modo === 'presencial') {
+      opts.location = addrInfo.hasExact ? addrInfo.address : 'Salobreña (Granada)';
+    }
+    cal.createEvent(titulo, inicio, fin, opts);
+  }
+
+  const sh = ss.getSheetByName(CONFIG.REQUESTS_SHEET_NAME) || ss.getSheets()[0];
+  sh.appendRow([
+    codigo,
+    Utilities.formatDate(new Date(), CONFIG.TIMEZONE, 'yyyy-MM-dd HH:mm'),
+    tipoTexto,
+    fecha || '—',
+    hora || '—',
+    estado,
+    nombre,
+    telefono || '—',
+    email || '—',
+    servicioNombre,
+    equipo,
+    TARIFAS_BASE[servicioId] || 'Bajo presupuesto',
+    detalles,
+    presupuesto,
+    notas
+  ]);
+  const newRow = sh.getLastRow();
+  sh.getRange(newRow, 4, 1, 2).setNumberFormat('@');
+  if (fecha) sh.getRange(newRow, 4).setValue(fecha);
+  if (hora) sh.getRange(newRow, 5).setValue(hora);
+
+  if (data.sendEmail === true && email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    sendEmails_({
+      codigo: codigo,
+      lang: 'es',
+      modo: modo,
+      fecha: fecha,
+      hora: hora,
+      nombre: nombre,
+      telefono: telefono,
+      email: email,
+      servicioId: servicioId,
+      servicioNombre: servicioNombre,
+      equipo: equipo,
+      detalles: detalles,
+      sheetUrl: ss.getUrl(),
+      addrInfo: addrInfo
+    });
+  }
+
+  return { ok: true, code: codigo };
+}
+
+function adminSaveSettings_(data) {
+  const ss = ensureSpreadsheet_();
+  const cfgSheet = ss.getSheetByName(CONFIG.CONFIG_SHEET_NAME);
+  cfgSheet.getRange('B2').setValue(String(data.exactAddress || '').trim());
+  cfgSheet.getRange('B3').setValue(String(data.mapsUrl || '').trim());
+  return { ok: true };
+}
+
+function adminChangeCredentials_(data) {
+  const ss = ensureSpreadsheet_();
+  const props = PropertiesService.getScriptProperties();
+  const savedSalt = props.getProperty('ADMIN_SALT') || '';
+  const savedHash = props.getProperty('ADMIN_HASH') || '';
+  const currentPassword = String(data.currentPassword || '').trim();
+  const newUsername = String(data.newUsername || '').trim().toLowerCase();
+  const newPassword = String(data.newPassword || '').trim();
+
+  if (!savedHash || !timingSafeEqual_(sha256Hex_(savedSalt + ':' + currentPassword), savedHash)) {
+    return { ok: false, error: 'La contraseña actual no es correcta.' };
+  }
+  if (newUsername.length < 3) {
+    return { ok: false, error: 'El usuario debe tener al menos 3 caracteres.' };
+  }
+  if (newPassword.length < 8) {
+    return { ok: false, error: 'La nueva contraseña debe tener al menos 8 caracteres.' };
+  }
+
+  const newSalt = Utilities.getUuid();
+  const newHash = sha256Hex_(newSalt + ':' + newPassword);
+  props.setProperty('ADMIN_USER', newUsername);
+  props.setProperty('ADMIN_SALT', newSalt);
+  props.setProperty('ADMIN_HASH', newHash);
+
+  const cfgSheet = ss.getSheetByName(CONFIG.CONFIG_SHEET_NAME);
+  if (cfgSheet) {
+    cfgSheet.getRange('B4').setValue(newUsername);
+    cfgSheet.getRange('B5').setValue(ADMIN_PASS_UPDATED_NOTE);
+  }
+  return { ok: true, user: newUsername };
 }
