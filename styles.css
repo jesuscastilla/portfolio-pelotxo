@@ -576,11 +576,13 @@ h1,h2,h3,h4{font-family:var(--fuente-titulos);font-weight:600;line-height:1.08;l
   display:block;
 }
 
+.campo-check-wrap{
+  margin:18px 0 22px;
+}
 .campo-check{
   display:flex;
   align-items:flex-start;
   gap:11px;
-  margin:18px 0 22px;
   font-size:.88rem;
   color:var(--tinta-suave);
 }
@@ -590,6 +592,14 @@ h1,h2,h3,h4{font-family:var(--fuente-titulos);font-weight:600;line-height:1.08;l
   height:20px;
   margin-top:2px;
   flex-shrink:0;
+}
+.campo-check input[type="checkbox"]:is(:user-invalid,.user-invalid-fallback){
+  outline:2px solid var(--rojo-error);
+  outline-offset:2px;
+}
+.campo-check-wrap:has(input[type="checkbox"]:is(:user-invalid,.user-invalid-fallback)) > .campo-error{
+  display:block;
+  margin-top:6px;
 }
 
 .cita-resultado{

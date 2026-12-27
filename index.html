@@ -591,9 +591,9 @@
           <div class="cita-caja aparecer">
             <form id="formCita" action="#" method="POST" novalidate aria-label="Formulario de reserva de cita y consultas">
               <!-- Honeypot anti-spam -->
-              <div class="visually-hidden" aria-hidden="true">
-                <label for="empresa_web_hp">No rellenar este campo</label>
-                <input type="text" id="empresa_web_hp" name="empresa_web_hp" tabindex="-1" autocomplete="off">
+              <div hidden aria-hidden="true" style="display:none !important">
+                <label for="dt_verif_hp">No rellenar este campo</label>
+                <input type="text" id="dt_verif_hp" name="dt_verif_hp" tabindex="-1" autocomplete="new-password">
               </div>
 
               <fieldset class="campo-grupo">
@@ -751,7 +751,7 @@
                 <div class="campos-fila">
                   <div class="campo">
                     <label for="citaTelefono">Teléfono (móvil / WhatsApp) <span class="req" id="reqTelefono" aria-hidden="true">*</span></label>
-                    <input type="tel" id="citaTelefono" name="telefono" autocomplete="tel" inputmode="tel" required pattern="[0-9+\s\(\)\-]{7,20}" data-error="errTelefono" enterkeyhint="next">
+                    <input type="tel" id="citaTelefono" name="telefono" autocomplete="tel" inputmode="tel" required data-error="errTelefono" enterkeyhint="next">
                     <div id="errTelefono" class="campo-error">Introduce un número de teléfono válido (ej. 600 123 456).</div>
                   </div>
                   <div class="campo">
@@ -761,9 +761,12 @@
                   </div>
                 </div>
 
-                <div class="campo-check">
-                  <input type="checkbox" id="citaPrivacidad" name="privacidad" required data-error="errPrivacidad">
-                  <label for="citaPrivacidad">He leído y acepto la <a href="privacidad.html" target="_blank">Política de privacidad</a> para la gestión de mi cita o consulta. <span class="req" aria-hidden="true">*</span></label>
+                <div class="campo-check-wrap">
+                  <div class="campo-check">
+                    <input type="checkbox" id="citaPrivacidad" name="privacidad" required data-error="errPrivacidad">
+                    <label for="citaPrivacidad">He leído y acepto la <a href="privacidad.html" target="_blank">Política de privacidad</a> para la gestión de mi cita o consulta. <span class="req" aria-hidden="true">*</span></label>
+                  </div>
+                  <div id="errPrivacidad" class="campo-error">Marca la casilla de Política de privacidad para poder enviar la solicitud.</div>
                 </div>
               </fieldset>
 

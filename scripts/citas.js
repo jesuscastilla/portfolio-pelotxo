@@ -17,6 +17,8 @@
       noSlots: 'No quedan huecos libres para este día. Prueba con otra fecha o escríbenos por WhatsApp.',
       chooseDateFirst: 'Selecciona una fecha para ver las horas disponibles.',
       pickSlotError: 'Por favor, selecciona una hora disponible para tu cita o llamada.',
+      invalidFormError: 'Por favor, revisa los campos marcados en rojo (detalles, nombre, teléfono, correo o casilla de privacidad).',
+      invalidPhoneError: 'Introduce un número de teléfono válido (entre 7 y 15 dígitos).',
       sending: 'Procesando solicitud…',
       btnPresencial: 'Confirmar cita previa en Salobreña',
       btnLlamada: 'Confirmar llamada telefónica',
@@ -45,6 +47,8 @@
       noSlots: 'No free slots left on this date. Please try another day or message us on WhatsApp.',
       chooseDateFirst: 'Select a date to see available times.',
       pickSlotError: 'Please choose an available time slot.',
+      invalidFormError: 'Please review the fields highlighted in red (details, name, phone, email, or privacy checkbox).',
+      invalidPhoneError: 'Please enter a valid phone number (7 to 15 digits).',
       sending: 'Submitting request…',
       btnPresencial: 'Confirm in-person appointment in Salobreña',
       btnLlamada: 'Confirm phone call',
@@ -219,7 +223,7 @@
 
     try {
       const url = `${APPS_SCRIPT_URL}?action=slots&date=${encodeURIComponent(dateStr)}`;
-      const res = await fetch(url, { method: 'GET', signal: abortCtrl.signal });
+      const res = await fetch(url, { method: 'GET', credentials: 'omit', redirect: 'follow', signal: abortCtrl.signal });
       const data = await res.json();
       if (data && Array.isArray(data.slots)) {
         renderizarHoras(data.slots);
@@ -237,8 +241,12 @@
     const esOtro = form.querySelector('input[name="servicio"]:checked')?.value === 'otro';
 
     bloqueEquipo.hidden = esOtro;
+    bloqueEquipo.disabled = esOtro;
     bloqueViaOtro.hidden = !esOtro;
+    bloqueViaOtro.disabled = !esOtro;
     bloqueAgenda.hidden = modo === 'correo';
+    bloqueAgenda.disabled = modo === 'correo';
+    inputFecha.required = modo !== 'correo';
 
     if (modo === 'presencial') {
       avisoModo.innerHTML = I18N.noticePresencial;
@@ -259,6 +267,8 @@
       inputTelefono.required = false;
       if (reqTelefono) reqTelefono.hidden = true;
     }
+
+    validarTelefono();
 
     if (modo !== 'correo' && !contenedorHoras.querySelector('input[name="hora"]')) {
       cargarHorasDisponibles();
@@ -296,6 +306,27 @@
     });
   });
 
+  // Normalización y validación tolerante del teléfono (elimina caracteres bidi de WhatsApp)
+  const limpiarInvisibles = (val) => val.replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069]/g, '');
+  function validarTelefono() {
+    const raw = limpiarInvisibles(inputTelefono.value);
+    if (raw !== inputTelefono.value) inputTelefono.value = raw;
+    const trimmed = raw.trim();
+    if (!trimmed) {
+      inputTelefono.setCustomValidity('');
+      return;
+    }
+    const permitido = /^[0-9+\s().\-]+$/.test(trimmed);
+    const digits = trimmed.replace(/\D/g, '');
+    if (!permitido || digits.length < 7 || digits.length > 15) {
+      inputTelefono.setCustomValidity(I18N.invalidPhoneError);
+    } else {
+      inputTelefono.setCustomValidity('');
+    }
+  }
+  inputTelefono.addEventListener('input', validarTelefono);
+  inputTelefono.addEventListener('blur', validarTelefono);
+
   // ---------- 3. Sincronización Accesible de Validación (:user-invalid + ARIA) ----------
   const announcer = document.createElement('div');
   announcer.setAttribute('aria-live', 'polite');
@@ -321,7 +352,12 @@
   form.querySelectorAll('input, select, textarea').forEach(el => {
     el.setAttribute('aria-invalid', 'false');
     el.addEventListener('blur', () => {
-      if (el.value !== '') el.classList.toggle('user-invalid-fallback', !el.validity.valid);
+      if (el.type === 'checkbox') el.classList.toggle('user-invalid-fallback', !el.validity.valid);
+      else if (el.value !== '') el.classList.toggle('user-invalid-fallback', !el.validity.valid);
+      syncAria(el);
+    });
+    el.addEventListener('change', () => {
+      if (el.validity.valid) el.classList.remove('user-invalid-fallback');
       syncAria(el);
     });
     el.addEventListener('input', () => {
@@ -359,11 +395,28 @@
     cajaResultado.hidden = true;
     cajaResultado.classList.remove('cita-resultado--error');
 
-    if (form.elements.empresa_web_hp?.value) return;
+    if (form.elements.dt_verif_hp?.value) return;
+
+    validarTelefono();
 
     if (!form.checkValidity()) {
-      const firstInvalid = form.querySelector(':invalid');
-      if (firstInvalid) firstInvalid.focus();
+      const controles = [...form.querySelectorAll('input, select, textarea')].filter(el => !el.disabled && el.type !== 'hidden');
+      let firstInvalid = null;
+      controles.forEach(el => {
+        if (!el.validity.valid) {
+          el.classList.add('user-invalid-fallback');
+          syncAria(el);
+          if (!firstInvalid) firstInvalid = el;
+        }
+      });
+      cajaResultado.classList.add('cita-resultado--error');
+      cajaResultado.innerHTML = `<p><strong>${I18N.invalidFormError}</strong></p>`;
+      cajaResultado.hidden = false;
+      announcer.textContent = I18N.invalidFormError;
+      if (firstInvalid) {
+        firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        firstInvalid.focus({ preventScroll: true });
+      }
       return;
     }
 
@@ -421,10 +474,18 @@
     try {
       const res = await fetch(APPS_SCRIPT_URL, {
         method: 'POST',
+        credentials: 'omit',
+        redirect: 'follow',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload)
       });
-      const out = await res.json();
+      const raw = await res.text();
+      let out;
+      try {
+        out = JSON.parse(raw);
+      } catch (_) {
+        throw new Error(I18N.netError);
+      }
 
       if (!out.ok) {
         throw new Error(out.error || 'Booking error');
@@ -467,5 +528,4 @@
   });
 
   actualizarFlujoFormulario();
-  cargarHorasDisponibles();
 })();
