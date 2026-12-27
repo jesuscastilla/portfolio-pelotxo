@@ -3,20 +3,25 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="DiploTech en Salobreña (Granada): reparación y limpieza de ordenadores, eliminación de virus, formateo, ampliación de RAM/SSD y desarrollo de webs, apps y nube privada. Cita previa L-S 08:00-20:00.">
+  <meta name="theme-color" content="#F7F5EF">
+  <meta name="description" content="Reparación de ordenadores en Salobreña y Costa Tropical (Granada): limpieza de virus desde 35 €, formateo desde 40 €, RAM/SSD y desarrollo web, apps y nube privada. Cita previa L–S 08:00–20:00.">
   <link rel="canonical" href="https://diplotech.es/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="DiploTech">
-  <meta property="og:title" content="DiploTech · Soporte Informático, Reparación PC y Desarrollo en Salobreña">
-  <meta property="og:description" content="Limpieza de virus, formateo, cambio de RAM/SSD y soluciones digitales a medida en Salobreña y Costa Tropical. Reserva tu cita previa online.">
+  <meta property="og:title" content="DiploTech · Reparación de Ordenadores y Desarrollo Web en Salobreña">
+  <meta property="og:description" content="Limpieza de virus desde 35 €, formateo desde 40 €, ampliación de RAM/SSD y soluciones digitales a medida en Salobreña y Costa Tropical. Reserva cita previa online.">
   <meta property="og:url" content="https://diplotech.es/">
-  <meta property="og:image" content="https://diplotech.es/assets/logos/diplotech-512.png">
+  <meta property="og:image" content="https://diplotech.es/assets/og-diplotech.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:alt" content="DiploTech · Reparación de PC, Webs, Apps y Nube Privada en Salobreña y Costa Tropical">
   <meta property="og:locale" content="es_ES">
   <meta property="og:locale:alternate" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="DiploTech · Soporte Informático y Desarrollo en Salobreña">
-  <meta name="twitter:description" content="Limpieza de virus, formateo, ampliación de componentes y desarrollo web/apps. Cita previa de lunes a sábado.">
-  <meta name="twitter:image" content="https://diplotech.es/assets/logos/diplotech-512.png">
+  <meta name="twitter:title" content="DiploTech · Reparación de Ordenadores y Desarrollo Web en Salobreña">
+  <meta name="twitter:description" content="Limpieza de virus, formateo, ampliación de componentes y desarrollo web/apps. Cita previa de lunes a sábado (08:00–20:00).">
+  <meta name="twitter:image" content="https://diplotech.es/assets/og-diplotech.png">
   <link rel="alternate" hreflang="es" href="https://diplotech.es/">
   <link rel="alternate" hreflang="en" href="https://diplotech.es/index-en.html">
   <link rel="alternate" hreflang="x-default" href="https://diplotech.es/">
@@ -25,16 +30,34 @@
     "@context": "https://schema.org",
     "@graph": [
       {
+        "@type": "WebSite",
+        "@id": "https://diplotech.es/#website",
+        "url": "https://diplotech.es/",
+        "name": "DiploTech",
+        "inLanguage": ["es-ES", "en-US"],
+        "publisher": {"@id": "https://diplotech.es/#business"}
+      },
+      {
         "@type": ["ComputerRepair", "ProfessionalService"],
         "@id": "https://diplotech.es/#business",
         "name": "DiploTech",
         "url": "https://diplotech.es/",
-        "logo": "https://diplotech.es/assets/logos/diplotech-512.png",
-        "image": "https://diplotech.es/assets/logos/diplotech-512.png",
-        "description": "Servicio técnico informático con cita previa en Salobreña (limpieza de virus, formateo, ampliación de RAM, tarjetas de red y discos SSD) y desarrollo de software, páginas web y nubes privadas para empresas.",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://diplotech.es/assets/logos/diplotech-512.png",
+          "width": 333,
+          "height": 454
+        },
+        "image": "https://diplotech.es/assets/og-diplotech.png",
+        "description": "Servicio técnico informático con cita previa en Salobreña y Costa Tropical (limpieza de virus, formateo, ampliación de RAM, tarjetas de red y discos SSD) y desarrollo de software, páginas web y nubes privadas para empresas.",
         "telephone": "+34687407347",
         "email": "hola@diplotech.es",
         "priceRange": "€€",
+        "currenciesAccepted": "EUR",
+        "availableLanguage": [
+          {"@type": "Language", "name": "Spanish", "alternateName": "es"},
+          {"@type": "Language", "name": "English", "alternateName": "en"}
+        ],
         "address": {
           "@type": "PostalAddress",
           "addressLocality": "Salobreña",
@@ -42,11 +65,19 @@
           "addressRegion": "Granada",
           "addressCountry": "ES"
         },
+        "geo": {
+          "@type": "GeoCoordinates",
+          "latitude": 36.7436,
+          "longitude": -3.5872
+        },
         "areaServed": [
           {"@type": "City", "name": "Salobreña"},
           {"@type": "City", "name": "Motril"},
           {"@type": "City", "name": "Almuñécar"},
-          {"@type": "AdministrativeArea", "name": "Costa Tropical"}
+          {"@type": "City", "name": "Lobres"},
+          {"@type": "City", "name": "Molvízar"},
+          {"@type": "AdministrativeArea", "name": "Costa Tropical"},
+          {"@type": "AdministrativeArea", "name": "Granada"}
         ],
         "openingHoursSpecification": [
           {
@@ -56,6 +87,110 @@
             "closes": "20:00"
           }
         ],
+        "potentialAction": {
+          "@type": "ReserveAction",
+          "target": {
+            "@type": "EntryPoint",
+            "urlTemplate": "https://diplotech.es/#cita",
+            "inLanguage": "es-ES"
+          },
+          "result": {
+            "@type": "Reservation",
+            "name": "Cita previa en DiploTech Salobreña"
+          }
+        },
+        "hasOfferCatalog": {
+          "@type": "OfferCatalog",
+          "name": "Servicios de reparación PC y desarrollo digital",
+          "itemListElement": [
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Limpieza de virus y malware",
+                "description": "Desinfección profunda de virus, troyanos, adware y navegadores, más optimización del arranque."
+              },
+              "priceSpecification": {
+                "@type": "UnitPriceSpecification",
+                "priceCurrency": "EUR",
+                "minPrice": 35
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Formateo y reinstalación completa (Windows / Linux)",
+                "description": "Instalación limpia, controladores oficiales y programas esenciales. Opción con copia de seguridad de datos desde 55 €."
+              },
+              "priceSpecification": {
+                "@type": "UnitPriceSpecification",
+                "priceCurrency": "EUR",
+                "minPrice": 40
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Cambio de RAM, tarjetas de red y componentes",
+                "description": "Ampliación o sustitución de memoria RAM, tarjetas Wi-Fi/PCIe, fuentes, ventiladores y baterías."
+              },
+              "priceSpecification": {
+                "@type": "UnitPriceSpecification",
+                "priceCurrency": "EUR",
+                "minPrice": 25
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Cambio a disco SSD (acelerar PC lento)",
+                "description": "Montaje de SSD SATA o NVMe con instalación limpia o clonado de tu sistema actual."
+              },
+              "priceSpecification": {
+                "@type": "UnitPriceSpecification",
+                "priceCurrency": "EUR",
+                "minPrice": 55
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Limpieza física interna y pasta térmica",
+                "description": "Limpieza de polvo, disipadores y sustitución de pasta térmica (sobremesa desde 35 €, portátil desde 45 €)."
+              },
+              "priceSpecification": {
+                "@type": "UnitPriceSpecification",
+                "priceCurrency": "EUR",
+                "minPrice": 35
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Diagnóstico general de avería",
+                "description": "Revisión completa y presupuesto previo. Los 15 € se descuentan íntegros si aceptas la reparación."
+              },
+              "priceSpecification": {
+                "@type": "UnitPriceSpecification",
+                "priceCurrency": "EUR",
+                "minPrice": 15
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Desarrollo web, apps móviles y nube privada (Nextcloud / NAS)",
+                "description": "Páginas web rápidas con SEO local, aplicaciones Android/iOS y nubes privadas sin cuotas mensuales por usuario."
+              }
+            }
+          ]
+        },
         "founder": {"@id": "https://diplotech.es/#founder"},
         "sameAs": [
           "https://www.linkedin.com/in/jesuscastillalacal",
@@ -69,6 +204,60 @@
         "jobTitle": "Técnico Informático y Desarrollador de Software",
         "url": "https://diplotech.es/portfolio.html",
         "worksFor": {"@id": "https://diplotech.es/#business"}
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://diplotech.es/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "¿Qué zonas cubrís en la Costa Tropical y cómo obtengo la dirección de entrega?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Atiendo con cita previa en Salobreña a clientes de Salobreña, Motril, Almuñécar, Lobres y Molvízar (de lunes a sábado, de 08:00 a 20:00). Por privacidad y para evitar esperas, la dirección exacta de entrega llega automáticamente a tu correo electrónico en cuanto confirmas la cita online."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Perderé mis fotos, documentos o archivos al formatear o limpiar virus?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No si lo indicas antes de empezar. En limpiezas de virus y malware tus datos se mantienen intactos. En formateos completos puedes elegir la instalación limpia básica (desde 40 €) o la opción con copia de seguridad y restauración de tus fotos y documentos (desde 55 €)."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Cuánto cuesta el diagnóstico si no sé qué le ocurre al ordenador?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "El diagnóstico completo cuesta 15 € e incluye presupuesto cerrado antes de tocar nada ni pedir piezas. Si aceptas la reparación, esos 15 € se descuentan al 100 % del precio final."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Cuánto tarda habitualmente una reparación o puesta a punto?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Gracias a trabajar con cita previa y sin colas acumuladas, las limpiezas de virus, formateos, limpiezas físicas y ampliaciones de RAM o SSD suelen completarse en 24 a 48 horas laborables."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Mi ordenador va muy lento o no admite Windows 11, ¿tiene arreglo?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "En la mayoría de los casos sí. Sustituir un disco antiguo por un SSD (desde 55 € + pieza) y ampliar la memoria RAM multiplica la velocidad de arranque y uso diario. Si el equipo no soporta Windows 11 de forma oficial, puedo instalar una distribución Linux moderna, ligera y segura."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Trabajáis también páginas web, apps y nube privada fuera de Salobreña?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Sí. Para empresas y asociaciones de toda España desarrollo páginas web rápidas con SEO local, apps móviles (Android e iOS) y servidores de nube privada Nextcloud/NAS en propiedad sin cuotas mensuales por usuario. Para este tipo de encargos agendamos primero una llamada o hablamos por correo."
+            }
+          }
+        ]
       }
     ]
   }
@@ -90,6 +279,7 @@
       </a>
       <nav class="menu" id="menu">
         <a href="#servicios">Servicios</a>
+        <a href="#preguntas-frecuentes">FAQ</a>
         <a href="portfolio.html">Portfolio</a>
         <a href="curriculum.html">CV</a>
         <a href="contacto.html">Contacto</a>
@@ -128,7 +318,7 @@
         </div>
         <div class="hero__logo">
           <div class="hero__halo" aria-hidden="true"></div>
-          <img src="assets/logos/diplotech-512.png" srcset="assets/logos/diplotech-512.png 1x, assets/logos/diplotech-1024.png 2x" alt="Logotipo de DiploTech" class="logo-dt logo-dt--hero">
+          <img src="assets/logos/diplotech-512.png" srcset="assets/logos/diplotech-512.png 1x, assets/logos/diplotech-1024.png 2x" width="333" height="454" fetchpriority="high" alt="Logotipo de DiploTech" class="logo-dt logo-dt--hero">
         </div>
       </div>
     </section>
@@ -583,6 +773,61 @@
             </form>
           </div>
         </div>
+      </div>
+    </section>
+
+    <section class="seccion seccion--tinte" id="preguntas-frecuentes" aria-labelledby="faq-titulo">
+      <div class="contenedor aparecer">
+        <div class="seccion__cabecera">
+          <span class="ceja">03 · Dudas habituales</span>
+          <h2 class="seccion__titulo" id="faq-titulo">Preguntas frecuentes</h2>
+          <p class="seccion__intro">Respuestas claras sobre precios, plazos, conservación de datos y atención en Salobreña y la Costa Tropical.</p>
+        </div>
+
+        <div class="faq-lista">
+          <details class="faq-item">
+            <summary class="faq-pregunta">¿Qué zonas cubrís en la Costa Tropical y cómo obtengo la dirección de entrega?</summary>
+            <div class="faq-respuesta">
+              <p>Atiendo con cita previa en Salobreña a clientes de Salobreña, Motril, Almuñécar, Lobres y Molvízar (de lunes a sábado, de 08:00 a 20:00). Por privacidad y para evitar esperas, la dirección exacta de entrega llega automáticamente a tu correo electrónico en cuanto confirmas la cita online.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-pregunta">¿Perderé mis fotos, documentos o archivos al formatear o limpiar virus?</summary>
+            <div class="faq-respuesta">
+              <p>No si lo indicas antes de empezar. En limpiezas de virus y malware tus datos se mantienen intactos. En formateos completos puedes elegir la instalación limpia básica (desde 40 €) o la opción con copia de seguridad y restauración de tus fotos y documentos (desde 55 €).</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-pregunta">¿Cuánto cuesta el diagnóstico si no sé qué le ocurre al ordenador?</summary>
+            <div class="faq-respuesta">
+              <p>El diagnóstico completo cuesta 15 € e incluye presupuesto cerrado antes de tocar nada ni pedir piezas. Si aceptas la reparación, esos 15 € se descuentan al 100 % del precio final.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-pregunta">¿Cuánto tarda habitualmente una reparación o puesta a punto?</summary>
+            <div class="faq-respuesta">
+              <p>Gracias a trabajar con cita previa y sin colas acumuladas, las limpiezas de virus, formateos, limpiezas físicas y ampliaciones de RAM o SSD suelen completarse en 24 a 48 horas laborables.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-pregunta">Mi ordenador va muy lento o no admite Windows 11, ¿tiene arreglo?</summary>
+            <div class="faq-respuesta">
+              <p>En la mayoría de los casos sí. Sustituir un disco antiguo por un SSD (desde 55 € + pieza) y ampliar la memoria RAM multiplica la velocidad de arranque y uso diario. Si el equipo no soporta Windows 11 de forma oficial, puedo instalar una distribución Linux moderna, ligera y segura.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-pregunta">¿Trabajáis también páginas web, apps y nube privada fuera de Salobreña?</summary>
+            <div class="faq-respuesta">
+              <p>Sí. Para empresas y asociaciones de toda España desarrollo páginas web rápidas con SEO local, apps móviles (Android e iOS) y servidores de nube privada Nextcloud/NAS en propiedad sin cuotas mensuales por usuario. Para este tipo de encargos agendamos primero una llamada o hablamos por correo.</p>
+            </div>
+          </details>
+        </div>
+      </div>
     </section>
 
     <section class="cta aparecer">
@@ -604,12 +849,13 @@
     <div class="contenedor">
       <div class="pie__interior">
         <div class="pie__marca">
-          <img src="assets/logos/diplotech-blanco-64.png" srcset="assets/logos/diplotech-blanco-64.png 1x, assets/logos/diplotech-blanco-128.png 2x" width="30" height="30" alt="DiploTech">
+          <img src="assets/logos/diplotech-blanco-64.png" srcset="assets/logos/diplotech-blanco-64.png 1x, assets/logos/diplotech-blanco-128.png 2x" width="30" height="30" loading="lazy" alt="DiploTech">
           <span>DiploTech · Jesús Castilla</span>
         </div>
         <nav class="pie__enlaces">
           <a href="#servicios">Servicios</a>
           <a href="#cita">Pedir cita</a>
+          <a href="#preguntas-frecuentes">FAQ</a>
           <a href="portfolio.html">Portfolio</a>
           <a href="curriculum.html">Currículum</a>
           <a href="contacto.html">Contacto</a>

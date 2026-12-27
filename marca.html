@@ -10,7 +10,24 @@
   <meta property="og:title" content="Identidad y Logotipos · DiploTech">
   <meta property="og:description" content="Logotipo oficial de DiploTech en todos los tamaños (16 a 1024 px), versiones en color, blanco y negro con transparencia.">
   <meta property="og:url" href="https://diplotech.es/marca.html">
-  <meta property="og:image" content="https://diplotech.es/assets/logos/diplotech-512.png">
+  <meta name="theme-color" content="#F7F5EF">
+  <meta property="og:image" content="https://diplotech.es/assets/og-diplotech.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:alt" content="Identidad visual y logotipos oficiales de DiploTech">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://diplotech.es/assets/og-diplotech.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "DiploTech", "item": "https://diplotech.es/"},
+      {"@type": "ListItem", "position": 2, "name": "Kit de marca", "item": "https://diplotech.es/marca.html"}
+    ]
+  }
+  </script>
   <title>Identidad y Logotipos · DiploTech</title>
   <link rel="icon" href="assets/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -123,11 +140,11 @@
 
           <div class="marca-lienzo-wrap">
             <div class="marca-lienzo marca-lienzo--damero" id="marcaLienzo">
-              <img id="marcaImg" src="assets/logos/diplotech-256.png" alt="Vista previa del logotipo de DiploTech" width="256" height="256">
+              <img id="marcaImg" src="assets/logos/diplotech-256.png" alt="Vista previa del logotipo de DiploTech" width="188" height="256">
             </div>
             <div class="marca-meta">
               <code id="marcaRuta">assets/logos/diplotech-256.png</code>
-              <span id="marcaDetalle">256 × 256 px · PNG con canal alfa transparente</span>
+              <span id="marcaDetalle">188 × 256 px · PNG con canal alfa transparente</span>
             </div>
           </div>
         </div>
@@ -153,7 +170,7 @@
     <div class="contenedor">
       <div class="pie__interior">
         <div class="pie__marca">
-          <img src="assets/logos/diplotech-blanco-64.png" srcset="assets/logos/diplotech-blanco-64.png 1x, assets/logos/diplotech-blanco-128.png 2x" width="30" height="30" alt="DiploTech">
+          <img src="assets/logos/diplotech-blanco-64.png" srcset="assets/logos/diplotech-blanco-64.png 1x, assets/logos/diplotech-blanco-128.png 2x" width="30" height="30" loading="lazy" alt="DiploTech">
           <span>DiploTech · Jesús Castilla</span>
         </div>
         <nav class="pie__enlaces">
@@ -167,7 +184,7 @@
           <a href="privacidad.html">Privacidad</a>
         </nav>
       </div>
-      <p class="pie__fin">© 2026 DiploTech · Jesús Castilla · Salobreña (Granada)</p>
+      <p class="pie__fin">© 2026 DiploTech · Jesús Castilla · Salobreña (Granada) · Tel. / WhatsApp: +34 687 407 347</p>
     </div>
   </footer>
 
@@ -202,8 +219,30 @@
       return { variante, fondo, tamano, archivo, ruta };
     }
 
+    function dimensionesActuales(st) {
+      const w = img.naturalWidth || Math.round(st.tamano * 333 / 454);
+      const h = img.naturalHeight || st.tamano;
+      return { w, h };
+    }
+
+    function pintarDetalle(st) {
+      const { w, h } = dimensionesActuales(st);
+      if (st.fondo === 'transparente') {
+        detalleEl.textContent = `${w} × ${h} px · PNG transparente`;
+      } else {
+        detalleEl.textContent = `${st.tamano} × ${st.tamano} px · Logo ${w} × ${h} sobre fondo ${st.fondo}`;
+      }
+    }
+
     function actualizarVista() {
       const st = estadoActual();
+      img.onload = () => {
+        if (img.naturalWidth && img.naturalHeight) {
+          img.width = img.naturalWidth;
+          img.height = img.naturalHeight;
+        }
+        pintarDetalle(estadoActual());
+      };
       img.src = st.ruta;
       const visualSize = Math.min(st.tamano, 280);
       img.style.width = 'auto';
@@ -212,12 +251,11 @@
       if (st.fondo === 'transparente') {
         lienzo.classList.add('marca-lienzo--damero');
         lienzo.style.backgroundColor = '';
-        detalleEl.textContent = `${st.tamano} × ${st.tamano} px · PNG transparente`;
       } else {
         lienzo.classList.remove('marca-lienzo--damero');
         lienzo.style.backgroundColor = st.fondo;
-        detalleEl.textContent = `${st.tamano} × ${st.tamano} px · Exportable con fondo ${st.fondo}`;
       }
+      pintarDetalle(st);
       rutaEl.textContent = st.ruta;
     }
 
@@ -277,7 +315,8 @@
       const st = estadoActual();
       const doble = Math.min(st.tamano * 2, 1024);
       const prefijo = st.variante === 'color' ? 'diplotech' : `diplotech-${st.variante}`;
-      const html = `<img src="https://diplotech.es/${st.ruta}" srcset="https://diplotech.es/${st.ruta} 1x, https://diplotech.es/assets/logos/${prefijo}-${doble}.png 2x" width="${st.tamano}" height="${st.tamano}" alt="DiploTech">`;
+      const { w, h } = dimensionesActuales(st);
+      const html = `<img src="https://diplotech.es/${st.ruta}" srcset="https://diplotech.es/${st.ruta} 1x, https://diplotech.es/assets/logos/${prefijo}-${doble}.png 2x" width="${w}" height="${h}" alt="DiploTech">`;
       await navigator.clipboard.writeText(html);
       avisar('Etiqueta <img> con soporte Retina copiada al portapapeles.');
     });

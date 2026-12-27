@@ -3,20 +3,25 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="DiploTech in Salobreña (Costa Tropical, Granada): computer repair, virus removal, full OS reinstall, RAM/SSD/network card upgrades, and custom web, app & private cloud development. By appointment Mon-Sat 08:00-20:00.">
+  <meta name="theme-color" content="#F7F5EF">
+  <meta name="description" content="English-speaking computer repair in Salobreña & Costa Tropical (Granada): virus cleanup from €35, OS reinstall from €40, RAM/SSD upgrades, websites, apps & private cloud. Mon–Sat 08:00–20:00.">
   <link rel="canonical" href="https://diplotech.es/index-en.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="DiploTech">
-  <meta property="og:title" content="DiploTech · Computer Repair, IT Support & Software in Salobreña">
-  <meta property="og:description" content="Virus removal, clean Windows/Linux reinstalls, RAM & SSD upgrades, and custom web/app solutions in Salobreña & Costa Tropical. Book online.">
+  <meta property="og:title" content="DiploTech · Computer Repair & Custom Software in Salobreña (Costa Tropical)">
+  <meta property="og:description" content="Virus cleanup from €35, clean Windows/Linux reinstalls from €40, RAM & SSD upgrades, and custom web/app solutions in Salobreña & Costa Tropical. Book online.">
   <meta property="og:url" content="https://diplotech.es/index-en.html">
-  <meta property="og:image" content="https://diplotech.es/assets/logos/diplotech-512.png">
+  <meta property="og:image" content="https://diplotech.es/assets/og-diplotech.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:alt" content="DiploTech · PC Repair, Websites, Apps & Private Cloud in Salobreña and Costa Tropical">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="es_ES">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="DiploTech · Computer Repair & Software in Salobreña">
+  <meta name="twitter:title" content="DiploTech · Computer Repair & Custom Software in Salobreña (Costa Tropical)">
   <meta name="twitter:description" content="Honest PC repair, upgrades and custom software in Salobreña. Appointments Mon–Sat 08:00–20:00.">
-  <meta name="twitter:image" content="https://diplotech.es/assets/logos/diplotech-512.png">
+  <meta name="twitter:image" content="https://diplotech.es/assets/og-diplotech.png">
   <link rel="alternate" hreflang="en" href="https://diplotech.es/index-en.html">
   <link rel="alternate" hreflang="es" href="https://diplotech.es/">
   <link rel="alternate" hreflang="x-default" href="https://diplotech.es/">
@@ -25,16 +30,34 @@
     "@context": "https://schema.org",
     "@graph": [
       {
+        "@type": "WebSite",
+        "@id": "https://diplotech.es/#website",
+        "url": "https://diplotech.es/",
+        "name": "DiploTech",
+        "inLanguage": ["es-ES", "en-US"],
+        "publisher": {"@id": "https://diplotech.es/#business"}
+      },
+      {
         "@type": ["ComputerRepair", "ProfessionalService"],
         "@id": "https://diplotech.es/#business",
         "name": "DiploTech",
         "url": "https://diplotech.es/index-en.html",
-        "logo": "https://diplotech.es/assets/logos/diplotech-512.png",
-        "image": "https://diplotech.es/assets/logos/diplotech-512.png",
-        "description": "Appointment-based computer repair and IT support in Salobreña (virus removal, OS reinstalls, RAM/network card/SSD upgrades) plus custom websites, mobile apps and private clouds.",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://diplotech.es/assets/logos/diplotech-512.png",
+          "width": 333,
+          "height": 454
+        },
+        "image": "https://diplotech.es/assets/og-diplotech.png",
+        "description": "Appointment-based computer repair and IT support in Salobreña & Costa Tropical (virus removal, OS reinstalls, RAM/network card/SSD upgrades) plus custom websites, mobile apps and private clouds.",
         "telephone": "+34687407347",
         "email": "hola@diplotech.es",
         "priceRange": "€€",
+        "currenciesAccepted": "EUR",
+        "availableLanguage": [
+          {"@type": "Language", "name": "Spanish", "alternateName": "es"},
+          {"@type": "Language", "name": "English", "alternateName": "en"}
+        ],
         "address": {
           "@type": "PostalAddress",
           "addressLocality": "Salobreña",
@@ -42,11 +65,19 @@
           "addressRegion": "Granada",
           "addressCountry": "ES"
         },
+        "geo": {
+          "@type": "GeoCoordinates",
+          "latitude": 36.7436,
+          "longitude": -3.5872
+        },
         "areaServed": [
           {"@type": "City", "name": "Salobreña"},
           {"@type": "City", "name": "Motril"},
           {"@type": "City", "name": "Almuñécar"},
-          {"@type": "AdministrativeArea", "name": "Costa Tropical"}
+          {"@type": "City", "name": "Lobres"},
+          {"@type": "City", "name": "Molvízar"},
+          {"@type": "AdministrativeArea", "name": "Costa Tropical"},
+          {"@type": "AdministrativeArea", "name": "Granada"}
         ],
         "openingHoursSpecification": [
           {
@@ -56,7 +87,115 @@
             "closes": "20:00"
           }
         ],
-        "founder": {"@id": "https://diplotech.es/#founder"}
+        "potentialAction": {
+          "@type": "ReserveAction",
+          "target": {
+            "@type": "EntryPoint",
+            "urlTemplate": "https://diplotech.es/index-en.html#booking",
+            "inLanguage": "en-US"
+          },
+          "result": {
+            "@type": "Reservation",
+            "name": "DiploTech Salobreña Appointment"
+          }
+        },
+        "hasOfferCatalog": {
+          "@type": "OfferCatalog",
+          "name": "PC Repair & Digital Development Services",
+          "itemListElement": [
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Virus, malware & popup cleanup",
+                "description": "Deep removal of malware, trojans and adware, browser cleanup and startup optimization."
+              },
+              "priceSpecification": {
+                "@type": "UnitPriceSpecification",
+                "priceCurrency": "EUR",
+                "minPrice": 35
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Full format & clean OS reinstall (Windows / Linux)",
+                "description": "Clean install with official drivers and everyday apps. Option with personal file backup from €55."
+              },
+              "priceSpecification": {
+                "@type": "UnitPriceSpecification",
+                "priceCurrency": "EUR",
+                "minPrice": 40
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "RAM, network cards & component swap",
+                "description": "Replacement or upgrade of RAM memory, Wi-Fi/PCIe cards, power supplies, cooling fans and batteries."
+              },
+              "priceSpecification": {
+                "@type": "UnitPriceSpecification",
+                "priceCurrency": "EUR",
+                "minPrice": 25
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "SSD upgrade for slow computers",
+                "description": "SATA or NVMe SSD installation with fresh OS setup or full clone of your existing drive."
+              },
+              "priceSpecification": {
+                "@type": "UnitPriceSpecification",
+                "priceCurrency": "EUR",
+                "minPrice": 55
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Internal dust cleaning & thermal paste",
+                "description": "Internal dust removal, heatsink cleaning and thermal paste replacement (desktops from €35, laptops from €45)."
+              },
+              "priceSpecification": {
+                "@type": "UnitPriceSpecification",
+                "priceCurrency": "EUR",
+                "minPrice": 35
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "General hardware & software diagnostics",
+                "description": "Full checkup and upfront quote. The €15 fee is 100% deducted if you proceed with repair."
+              },
+              "priceSpecification": {
+                "@type": "UnitPriceSpecification",
+                "priceCurrency": "EUR",
+                "minPrice": 15
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Websites, mobile apps & private cloud (Nextcloud / NAS)",
+                "description": "Fast local-SEO websites, native Android/iOS apps and self-hosted private clouds without per-user fees."
+              }
+            }
+          ]
+        },
+        "founder": {"@id": "https://diplotech.es/#founder"},
+        "sameAs": [
+          "https://www.linkedin.com/in/jesuscastillalacal",
+          "https://github.com/jesuscastilla"
+        ]
       },
       {
         "@type": "Person",
@@ -65,11 +204,65 @@
         "jobTitle": "IT Technician & Software Developer",
         "url": "https://diplotech.es/portfolio-en.html",
         "worksFor": {"@id": "https://diplotech.es/#business"}
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://diplotech.es/index-en.html#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Which areas of the Costa Tropical do you cover and how do I get the exact address?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "I accept drop-offs by appointment in Salobreña for clients from Salobreña, Motril, Almuñécar, Lobres and Molvízar (Monday to Saturday, 08:00–20:00). For privacy and to avoid waiting lines, the exact street address is emailed to you automatically once your online booking is confirmed."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Will I lose my photos or files during a format or virus cleanup?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Not if you let me know beforehand. Virus and malware cleanups leave your files untouched. For clean OS reinstalls you can pick the standard fresh install (from €40) or full personal photo/document backup and restore (from €55)."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How much are diagnostics if I am not sure what is wrong with my computer?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Diagnostics cost €15 and include a clear upfront quote before any repair or part order. If you approve the repair, the full €15 is deducted from your final bill."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How long does a typical computer repair or tune-up take?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Because drop-offs are scheduled by appointment without long workshop queues, virus cleanups, clean OS reinstalls, dust cleaning and RAM or SSD upgrades are usually completed within 24 to 48 business hours."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "My computer is very slow or does not support Windows 11 — can it be saved?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Usually yes. Upgrading from a hard drive to an SSD (from €55 + part) and adding RAM dramatically speeds up boot times and daily work. If Windows 11 is unsupported, I can install a modern, lightweight and secure Linux distribution."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do you build websites, apps and private clouds for clients outside Salobreña?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. I build fast local-SEO websites, Android/iOS mobile apps and self-hosted Nextcloud/NAS private clouds with no monthly per-user fees for businesses and associations across Spain. We start with a phone call or email consultation."
+            }
+          }
+        ]
       }
     ]
   }
   </script>
-  <title>DiploTech · Computer Repair &amp; Custom Software in Salobreña</title>
+  <title>DiploTech · Computer Repair &amp; Custom Software in Salobreña (Costa Tropical)</title>
   <link rel="icon" href="assets/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -86,6 +279,7 @@
       </a>
       <nav class="menu" id="menu">
         <a href="#services">Services</a>
+        <a href="#faq">FAQ</a>
         <a href="portfolio-en.html">Portfolio</a>
         <a href="curriculum-en.html">Resume</a>
         <a href="contacto-en.html">Contact</a>
@@ -124,7 +318,7 @@
         </div>
         <div class="hero__logo">
           <div class="hero__halo" aria-hidden="true"></div>
-          <img src="assets/logos/diplotech-512.png" srcset="assets/logos/diplotech-512.png 1x, assets/logos/diplotech-1024.png 2x" alt="DiploTech logo" class="logo-dt logo-dt--hero">
+          <img src="assets/logos/diplotech-512.png" srcset="assets/logos/diplotech-512.png 1x, assets/logos/diplotech-1024.png 2x" width="333" height="454" fetchpriority="high" alt="DiploTech logo" class="logo-dt logo-dt--hero">
         </div>
       </div>
     </section>
@@ -575,6 +769,61 @@
             </form>
           </div>
         </div>
+      </div>
+    </section>
+
+    <section class="seccion seccion--tinte" id="faq" aria-labelledby="faq-title">
+      <div class="contenedor aparecer">
+        <div class="seccion__cabecera">
+          <span class="ceja">03 · Common Questions</span>
+          <h2 class="seccion__titulo" id="faq-title">Frequently asked questions</h2>
+          <p class="seccion__intro">Straight answers about pricing, turnaround times, keeping your files safe and appointments in Salobreña &amp; Costa Tropical.</p>
+        </div>
+
+        <div class="faq-lista">
+          <details class="faq-item">
+            <summary class="faq-pregunta">Which areas of the Costa Tropical do you cover and how do I get the exact address?</summary>
+            <div class="faq-respuesta">
+              <p>I accept drop-offs by appointment in Salobreña for clients from Salobreña, Motril, Almuñécar, Lobres and Molvízar (Monday to Saturday, 08:00–20:00). For privacy and to avoid waiting lines, the exact street address is emailed to you automatically once your online booking is confirmed.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-pregunta">Will I lose my photos or files during a format or virus cleanup?</summary>
+            <div class="faq-respuesta">
+              <p>Not if you let me know beforehand. Virus and malware cleanups leave your files untouched. For clean OS reinstalls you can pick the standard fresh install (from €40) or full personal photo/document backup and restore (from €55).</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-pregunta">How much are diagnostics if I am not sure what is wrong with my computer?</summary>
+            <div class="faq-respuesta">
+              <p>Diagnostics cost €15 and include a clear upfront quote before any repair or part order. If you approve the repair, the full €15 is deducted from your final bill.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-pregunta">How long does a typical computer repair or tune-up take?</summary>
+            <div class="faq-respuesta">
+              <p>Because drop-offs are scheduled by appointment without long workshop queues, virus cleanups, clean OS reinstalls, dust cleaning and RAM or SSD upgrades are usually completed within 24 to 48 business hours.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-pregunta">My computer is very slow or does not support Windows 11 — can it be saved?</summary>
+            <div class="faq-respuesta">
+              <p>Usually yes. Upgrading from a hard drive to an SSD (from €55 + part) and adding RAM dramatically speeds up boot times and daily work. If Windows 11 is unsupported, I can install a modern, lightweight and secure Linux distribution.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-pregunta">Do you build websites, apps and private clouds for clients outside Salobreña?</summary>
+            <div class="faq-respuesta">
+              <p>Yes. I build fast local-SEO websites, Android/iOS mobile apps and self-hosted Nextcloud/NAS private clouds with no monthly per-user fees for businesses and associations across Spain. We start with a phone call or email consultation.</p>
+            </div>
+          </details>
+        </div>
+      </div>
     </section>
 
     <section class="cta aparecer">
@@ -596,12 +845,13 @@
     <div class="contenedor">
       <div class="pie__interior">
         <div class="pie__marca">
-          <img src="assets/logos/diplotech-blanco-64.png" srcset="assets/logos/diplotech-blanco-64.png 1x, assets/logos/diplotech-blanco-128.png 2x" width="30" height="30" alt="DiploTech">
+          <img src="assets/logos/diplotech-blanco-64.png" srcset="assets/logos/diplotech-blanco-64.png 1x, assets/logos/diplotech-blanco-128.png 2x" width="30" height="30" loading="lazy" alt="DiploTech">
           <span>DiploTech · Jesús Castilla</span>
         </div>
         <nav class="pie__enlaces">
           <a href="#services">Services</a>
           <a href="#booking">Book</a>
+          <a href="#faq">FAQ</a>
           <a href="portfolio-en.html">Portfolio</a>
           <a href="curriculum-en.html">Resume</a>
           <a href="contacto-en.html">Contact</a>
