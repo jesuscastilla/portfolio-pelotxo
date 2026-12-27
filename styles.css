@@ -856,6 +856,8 @@ h1,h2,h3,h4{font-family:var(--fuente-titulos);font-weight:600;line-height:1.08;l
 .gestion-submarca{font-family:var(--fuente);font-size:.82rem;font-weight:700;color:var(--tinta-suave)}
 .gestion-main{padding:48px 0 84px;min-height:calc(100vh - 260px)}
 
+.login-wrap[hidden]{display:none !important}
+.panel-admin[hidden]{display:none !important}
 .login-wrap{display:grid;place-items:center;padding:24px 0}
 .login-card{
   width:min(480px,100%);
